@@ -280,7 +280,7 @@ class ComponentPluginType11Test extends TestBase {
       'readme' => FALSE,
     ];
     $files = $this->generateModuleFiles($module_data);
-    // dump($files);
+    dump($files);
 
     $services_file = $files["{$module_name}.services.yml"];
     $yaml_tester = new YamlTester($services_file);
@@ -294,6 +294,11 @@ class ComponentPluginType11Test extends TestBase {
       'plugin-type-equals-module' => [
         'cat_feeder',
         'cat_feeder',
+        'plugin.manager.cat_feeder',
+      ],
+      'plugin-type-contains-dot' => [
+        'cat_feeder',
+        'cat.feeder',
         'plugin.manager.cat_feeder',
       ],
     ];
