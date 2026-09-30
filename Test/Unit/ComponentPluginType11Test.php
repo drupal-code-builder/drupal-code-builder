@@ -2,6 +2,7 @@
 
 namespace DrupalCodeBuilder\Test\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use DrupalCodeBuilder\Test\Unit\Parsing\PHPTester;
 use DrupalCodeBuilder\Test\Unit\Parsing\YamlTester;
@@ -261,10 +262,11 @@ class ComponentPluginType11Test extends TestBase {
   /**
    * Tests the plugin type manager service name.
    */
-  function testPluginTypeManagerName() {
+  #[DataProvider('providerPluginTypeManagerName')]
+  function testPluginTypeManagerName(string $module_name, string $plugin_type_name, string $expected_manager_name) {
     $module_data = [
       'base' => 'module',
-      'root_name' => 'cat_feeder',
+      'root_name' => $module_name,
       'readable_name' => 'Test module',
       'short_description' => 'Test Module description',
       'hooks' => [
@@ -272,17 +274,29 @@ class ComponentPluginType11Test extends TestBase {
       'plugin_types' => [
         0 => [
           'discovery_type' => 'attribute',
-          'plugin_type' => 'cat_feeder',
+          'plugin_type' => $plugin_type_name,
         ]
       ],
       'readme' => FALSE,
     ];
     $files = $this->generateModuleFiles($module_data);
+    // dump($files);
 
-    $services_file = $files["cat_feeder.services.yml"];
+    $services_file = $files["{$module_name}.services.yml"];
     $yaml_tester = new YamlTester($services_file);
     $yaml_tester->assertHasProperty('services');
-    $yaml_tester->assertHasProperty(['services', "plugin.manager.cat_feeder"]);
+    $yaml_tester->assertHasProperty(['services', $expected_manager_name]);
+    // src/Plugin/CatFeeder/CatFeederInterface.php
+  }
+
+  public static function providerPluginTypeManagerName(): array {
+    return [
+      'plugin-type-equals-module' => [
+        'cat_feeder',
+        'cat_feeder',
+        'plugin.manager.cat_feeder',
+      ],
+    ];
   }
 
   /**
