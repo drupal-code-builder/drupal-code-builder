@@ -143,14 +143,36 @@ class HooksClass extends Service {
 
       $constructor_reflection = new \DrupalCodeBuilder\Utility\CodeAnalysis\Method($hooks_classname, '__construct');
       $param_data = $constructor_reflection->getParamData();
-      foreach ($param_data as $param_data_item) {
-        // Rely on hook classes being autowired, so all their parameters' types
-        // must be registered as services.
-        $parameter_service = $container->get($param_data_item['type']);
+      foreach ($param_data as $index => $param_data_item) {
+        $parameter_service_id = NULL;
 
-        // The service parameter types will typically be service aliases. Get
-        // the real service name from the reverse container.
-        $parameter_service_id = $reverse_container->getId($parameter_service);
+        // Hook classes are autowired, so their parameters' types are usually
+        // registered as services. If one is not, it must have the Autowire
+        // attribute.
+        $parameter_type = $param_data_item['type'];
+        if ($container->has($parameter_type)) {
+          $parameter_service = $container->get($parameter_type);
+
+          // The service parameter types will typically be service aliases. Get
+          // the real service name from the reverse container.
+          $parameter_service_id = $reverse_container->getId($parameter_service);
+        }
+        else {
+          // Get the service ID from the attribute.
+          $parameter_reflection = $constructor_reflection->getParameters()[$index];
+          $parameter_attributes = $parameter_reflection->getAttributes(\Symfony\Component\DependencyInjection\Attribute\Autowire::class);
+          // There should be only one Autowire attribute.
+          $arguments = $parameter_attributes[0]->getArguments();
+          if (isset($arguments['service'])) {
+            $parameter_service_id = $arguments['service'];
+          }
+        }
+
+        // Skip this parameter if we can't get a service name for it.
+        if (empty($parameter_service_id)) {
+          // TODO warn somehow.
+          continue;
+        }
 
         $adopted_data['injected_services'][] = $parameter_service_id;
       }
