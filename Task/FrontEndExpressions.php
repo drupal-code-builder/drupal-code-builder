@@ -4,8 +4,10 @@ namespace DrupalCodeBuilder\Task;
 
 use DrupalCodeBuilder\Exception\InvalidComponentDefinitionException;
 use DrupalCodeBuilder\ExpressionLanguage\FrontEndFunctionsProvider;
+use DrupalCodeBuilder\MutableTypedData\DrupalCodeBuilderDataItemFactory;
 use MutableTypedData\Data\DataItem;
 use MutableTypedData\Definition\DefaultDefinition;
+use Symfony\Component\ExpressionLanguage\SyntaxError;
 
 /**
  * Provides JavaScript code for front-ends to set defaults.
@@ -106,6 +108,19 @@ class FrontEndExpressions extends Base {
     }
 
     $expression = $default_definition->getExpressionWithAbsoluteAddresses($data);
+
+    // Sanity check the expression, as it's going to be evaluated in JavaScript
+    // where errors are less visible.
+    $expression_language = DrupalCodeBuilderDataItemFactory::getExpressionLanguage();
+    try {
+      $expression_language->lint($expression, [
+        'item' => $data,
+        'parent' => $data->getParent(),
+      ]);
+    }
+    catch (SyntaxError $e) {
+      trigger_error('Error in default expression at ' . $data->getAddress() . ': ' . $e->getMessage(), \E_USER_WARNING);
+    }
 
     $provider = new FrontEndFunctionsProvider();
 
