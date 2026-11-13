@@ -2,6 +2,7 @@
 
 namespace DrupalCodeBuilder\Test\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use DrupalCodeBuilder\Test\Unit\Parsing\YamlTester;
 
@@ -21,9 +22,8 @@ class ComponentPermissions10Test extends TestBase {
   /**
    * Test Permissions component.
    */
-  function testPermissionsGenerationTests() {
-    $permission_name = 'my permission name';
-
+  #[DataProvider('providerPermissionsGenerationTests')]
+  function testPermissionsGenerationTests(string $permission_name, string $expected_title, string $expected_description) {
     // Create a module.
     $module_name = 'testmodule';
     $module_data = [
@@ -51,8 +51,21 @@ class ComponentPermissions10Test extends TestBase {
     $permissions_file = $files["$module_name.permissions.yml"];
 
     $yaml_tester = new YamlTester($permissions_file);
-    $yaml_tester->assertPropertyHasValue([$permission_name, 'title'], 'My permission name', "The permissions file declares the permission name.");
-    $yaml_tester->assertPropertyHasValue([$permission_name, 'description'], 'Description for My permission name.', "The permissions file declares the permission description.");
+    $yaml_tester->assertPropertyHasValue([$permission_name, 'title'], $expected_title, "The permissions file declares the permission name.");
+    $yaml_tester->assertPropertyHasValue([$permission_name, 'description'], $expected_description, "The permissions file declares the permission description.");
+  }
+
+  public static function providerPermissionsGenerationTests(): array {
+    return [
+      'simple' => [
+        // Permission name.
+        'my permission name',
+        // Expected title.
+        'My permission name',
+        // Expected description.
+        'Description for My permission name.',
+      ],
+    ];
   }
 
 }
