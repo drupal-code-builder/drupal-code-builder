@@ -592,40 +592,59 @@ class PHPTester {
    *   (optional) The assertion message.
    */
   public function assertClassAttributeHasNamedParameterValue(string $expected_name, mixed $expected_value, string $attribute_short_class, ?string $message = NULL) {
-    $message ??= "Named parameter '$expected_name' with value '$expected_value' not found on $attribute_short_class.";
+    $message ??= "The attribute parameter '$expected_name' has the expected value.";
 
     $class_node = reset($this->parser_nodes['classes']);
 
+    // Find the right attribute parameters to check. There could be more than
+    // one attribute.
+    $found_attribute = NULL;
+    $found_attribute_parameters = [];
+
     foreach ($class_node->attrGroups as $attribute) {
-      // Not our attribute: skip.
-      if ($attribute->attrs[0]->name->name != $attribute_short_class) {
-        continue;
-      }
+      if ($attribute->attrs[0]->name->name == $attribute_short_class) {
+        $found_attribute = $attribute;
 
-      foreach ($attribute->attrs[0]->args as $arg) {
-        // Handle a parameter that's a class name. The expected value should end
-        // in '::class'. Both expected value and the parameter's value will be a
-        // short class name.
-        if ($arg->value instanceof \PhpParser\Node\Expr\ClassConstFetch) {
-          if (str_ends_with($expected_value, '::class')) {
-            if ($expected_value == $arg->value->class->name . '::class') {
-              return;
-            }
+        foreach ($attribute->attrs[0]->args as $arg) {
+          $attribute_parameter_name = $arg->name->name;
+
+          if ($attribute_parameter_name == $expected_name) {
+            $found_attribute_parameters[] = $arg;
           }
-        }
-
-        // We don't handle parameters which are objects; too complicated!
-        if (!isset($arg->value->value)) {
-          continue;
-        }
-
-        if ($arg->name->name == $expected_name) {
-          Assert::assertEquals($expected_value, $arg->value->value, "The attribute parameter $expected_name has the expected value.");
-          return;
         }
       }
     }
 
+    Assert::assertNotNull($found_attribute, "The attribute '{$attribute_short_class}' was not found.");
+    Assert::assertNotEmpty($found_attribute_parameters, "No attribute '{$attribute_short_class}' does not have a '{$expected_name}' parameter.");
+
+    // Check each attribute. If one matches what we're looking for, we return
+    // to pass the assertion.
+    foreach ($found_attribute_parameters as $found_attribute_parameter) {
+      // Handle a parameter that's a class name. The expected value should end
+      // in '::class'. Both expected value and the parameter's value will be a
+      // short class name.
+      if ($found_attribute_parameter->value instanceof \PhpParser\Node\Expr\ClassConstFetch) {
+        if (str_ends_with($expected_value, '::class')) {
+          if ($expected_value == $found_attribute_parameter->value->class->name . '::class') {
+            // The assertion passes.
+            return;
+          }
+        }
+      }
+
+      // We don't handle parameters which are objects; too complicated!
+      if (!isset($found_attribute_parameter->value->value)) {
+        continue;
+      }
+
+      if ($found_attribute_parameter->value->value == $expected_value) {
+          // The assertion passes.
+        return;
+      }
+    }
+
+    // If we haven't returned, the assertion has failed.
     Assert::fail($message);
   }
 
