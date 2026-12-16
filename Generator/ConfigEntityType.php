@@ -248,7 +248,7 @@ class ConfigEntityType extends EntityTypeBase {
         'plugin_name' => "entity.{$this->component_data->entity_type_id->value}.collection",
         'plugin_properties' => [
           'title' => $this->component_data->entity_type_label->value . 's',
-          'description' => "Create and manage fields, forms, and display settings for {$this->component_data->entity_type_label->value}s.",
+          'description' => "Create and manage {$this->component_data->entity_type_label->value}s.",
           'route_name' => "entity.{$this->component_data->entity_type_id->value}.collection",
           'parent' => 'system.admin_structure',
         ],

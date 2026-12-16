@@ -88,6 +88,16 @@ class ConfigBundleEntityType extends ConfigEntityType {
       }
     }
 
+    // Change the collection menu link description.
+    if (isset($components['collection_menu_link_' . $this->component_data->entity_type_id->value])) {
+      $content_entity_type_label = $this->component_data->getParent()->entity_type_label->value;
+
+      // The collection menu link description refers to the *content* entity
+      // type, as it's the display and fields for these that the user considers
+      // that they are managing.
+      $components['collection_menu_link_' . $this->component_data->entity_type_id->value]['plugin_properties']['description'] = "Create and manage fields, forms, and display settings for {$content_entity_type_label}s.";
+    }
+
     return $components;
   }
 
