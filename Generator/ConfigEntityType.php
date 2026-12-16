@@ -55,10 +55,28 @@ class ConfigEntityType extends EntityTypeBase {
       ],
     ]);
 
+    $behaviour_plugins_property = PropertyDefinition::create('complex')
+      ->setName('behaviour_plugins_property')
+      ->setLabel('Behaviour plugins')
+      ->setDescription("Associating a plugin type with a config entity allows different entities to have different behaviours, based on plugins. For example, blocks and media types in Drupal core.")
+      ->setMultiple(TRUE)
+      ->setProperties([
+        'plugin_type_id' => PropertyDefinition::create('string')
+          ->setLabel('Plugin type ID')
+          ->setRequired(TRUE)
+          ->setOptionSetDefinition(\DrupalCodeBuilder\Factory::getTask('ReportPluginData'))
+          ->setOptionsSorting(OptionsSortOrder::Label),
+          // TODO options for plugin type!!
+          // TODO allow #N for plugin types we define.
+        'configurable' => PropertyDefinition::create('boolean')
+          ->setLabel('Configurable'),
+      ]);
+    $definition->addPropertyAfter('interface_parents', $behaviour_plugins_property);
+
     $config_schema_property = PropertyDefinition::create('complex')
       ->setName('entity_properties')
       ->setLabel('Entity properties')
-      ->setDescription("The config properties that are stored for each entity of this type. An ID and label property are provided automatically.")
+      ->setDescription("The config properties that are stored for each entity of this type. Properties are provided automatically for the plugin ID and label, and for behaviour plugins if any are configured.")
       ->setMultiple(TRUE)
       ->setProperties([
         'name' => PropertyDefinition::create('string')
@@ -79,7 +97,7 @@ class ConfigEntityType extends EntityTypeBase {
           ->setOptionSetDefinition(\DrupalCodeBuilder\Factory::getTask('ReportDataTypes'))
           ->setOptionsSorting(OptionsSortOrder::Label),
       ]);
-    $definition->addPropertyAfter('interface_parents', $config_schema_property);
+    $definition->addPropertyAfter('behaviour_plugins_property', $config_schema_property);
 
     $definition->getProperty('parent_class_name')
       ->setDefault(
