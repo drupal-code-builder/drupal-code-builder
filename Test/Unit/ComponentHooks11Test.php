@@ -5,6 +5,7 @@ namespace DrupalCodeBuilder\Test\Unit;
 use PHPUnit\Framework\Attributes\Group;
 use DrupalCodeBuilder\Test\Unit\Parsing\PHPTester;
 use DrupalCodeBuilder\Test\Unit\Parsing\YamlTester;
+use Prophecy\Argument;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -626,6 +627,8 @@ class ComponentHooks11Test extends TestBase {
           return $this->mocked_services_reverse_lookup[spl_object_id($service_object)];
         }
       });
+    $drupal_container->has(Argument::any())->willReturn(TRUE);
+
     $this->container->get('environment')->setContainer($drupal_container->reveal());
 
     $task_handler_adopt->adoptComponent($component_data, $extension, 'module:hook_classes', 'src/Hook/ExistingHooks.php');
