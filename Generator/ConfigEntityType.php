@@ -67,9 +67,11 @@ class ConfigEntityType extends EntityTypeBase {
           ->setOptionSetDefinition(\DrupalCodeBuilder\Factory::getTask('ReportPluginData'))
           ->setOptionsSorting(OptionsSortOrder::Label),
           // TODO options for plugin type!!
-          // TODO allow #N for plugin types we define.
-        'configurable' => PropertyDefinition::create('boolean')
-          ->setLabel('Configurable'),
+          // TODO allow #N for plugin types we define.?
+        'label' => PropertyDefinition::create('string')
+          ->setLabel('Label'),
+        // 'configurable' => PropertyDefinition::create('boolean')
+        //   ->setLabel('Configurable'),
       ]);
     $definition->addPropertyAfter('interface_parents', $behaviour_plugins_property);
 
