@@ -161,6 +161,27 @@ class ConfigEntityType extends EntityTypeBase {
       'type' => 'text',
     ]);
 
+    // Add entity properties for plugins.
+    $task_report_plugins = \DrupalCodeBuilder\Factory::getTask('ReportPluginData');
+    $plugin_types_data = $task_report_plugins->listPluginData();
+
+    foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
+      $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
+
+      $this->component_data->entity_properties->add([
+        [
+          'name' => $behaviour_plugin->plugin_type_id->value,
+          'label' => ucfirst($plugin_type_data['type_label']),
+          'type' => 'text',
+        ],
+        [
+          'name' => $behaviour_plugin->plugin_type_id->value . '_configuration',
+          'label' => ucfirst($plugin_type_data['type_label']) . ' configuration',
+          'type' => 'array',
+        ],
+      ]);
+    }
+
     // Add form elements for the form handlers, if present.
     $form_handlers_to_add_form_elements_to = [];
     if (isset($components['handler_form_default'])) {
@@ -350,6 +371,7 @@ class ConfigEntityType extends EntityTypeBase {
     $annotation_data['config_prefix'] = $this->component_data->entity_type_id->value;
 
     $config_export_values = [];
+    // Add a config export item for each entity property.
     foreach ($this->component_data->entity_properties as $schema_item) {
       $config_export_values[] = $schema_item->name->value;
     }

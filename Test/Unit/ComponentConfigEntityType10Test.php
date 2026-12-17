@@ -223,7 +223,8 @@ class ComponentConfigEntityType10Test extends TestBase {
           'entity_type_id' => 'kitty_cat',
           'behaviour_plugins' => [
             0 => [
-              'plugin_type_id' => //// TODO
+              'plugin_type_id' => 'filter',
+              'label' => 'Alpha',
             ],
           ],
         ],
@@ -231,6 +232,10 @@ class ComponentConfigEntityType10Test extends TestBase {
       'readme' => FALSE,
     ];
 
+    $files = $this->generateModuleFiles($module_data);
+    $entity_class_file = $files['src/Entity/KittyCat.php'];
+
+    dump($entity_class_file);
   }
 
   /**
