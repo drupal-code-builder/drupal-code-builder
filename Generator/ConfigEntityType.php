@@ -233,6 +233,7 @@ class ConfigEntityType extends EntityTypeBase {
       ];
 
       // Add a form element for each custom entity property.
+      // TODO not the plugin properties!
       foreach ($this->component_data->entity_properties as $schema_item) {
         $property_name = $schema_item->name->value;
 
