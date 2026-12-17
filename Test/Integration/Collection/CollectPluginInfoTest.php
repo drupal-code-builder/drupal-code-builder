@@ -62,7 +62,7 @@ class CollectPluginInfoTest extends CollectionTestBase {
     $this->pluginTypeQueueWorker();
     $this->pluginTypeMenuLink();
     $this->pluginTypeFieldType();
-    $this->pluginTypeHelpSection();
+    $this->pluginTypeFilter();
   }
 
   /**
@@ -168,7 +168,7 @@ class CollectPluginInfoTest extends CollectionTestBase {
    * Having an implementation of a plugin allows the analysis to detect the
    * likely plugin base class.
    */
-  protected function pluginTypeHelpSection() {
+  protected function pluginTypeFilter() {
     $plugin_types_info = $this->getPluginTypeInfoFromCollector(
       [
         'service_id' => 'plugin.manager.filter',
