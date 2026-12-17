@@ -1140,8 +1140,6 @@ class PluginTypesCollector extends CollectorBase  {
         $data['configurable'] = PluginConfigurable::OptionallyConfigurable;
 
         // Bail once we've found one class.
-        //
-        // IS THIS ENOUGH? What about if the methods are in the base class even though the interface doesn't have them???
         return;
       }
     }
