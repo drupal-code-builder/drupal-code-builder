@@ -209,6 +209,31 @@ class ComponentConfigEntityType10Test extends TestBase {
   }
 
   /**
+   * Test creating a config entity type.
+   */
+  public function testConfigEntityTypeWithPlugins() {
+    $module_data = [
+      'base' => 'module',
+      'root_name' => 'test_module',
+      'readable_name' => 'Test module',
+      'config_entity_types' => [
+        0 => [
+          // Use an ID string with an underscore to test class names and labels
+          // correctly have it removed.
+          'entity_type_id' => 'kitty_cat',
+          'behaviour_plugins' => [
+            0 => [
+              'plugin_type_id' => //// TODO
+            ],
+          ],
+        ],
+      ],
+      'readme' => FALSE,
+    ];
+
+  }
+
+  /**
    * Test the formatting of the schema for multiple entity types.
    */
   public function testConfigEntityTypeSchemaFormatting() {
