@@ -1116,14 +1116,18 @@ class PluginTypesCollector extends CollectorBase  {
       || is_subclass_of($classname, \Drupal\Component\Plugin\ConfigurablePluginInterface::class)
     );
 
-    // Detect if the base class means that all plugins of this type are
+    // Detect if the interface means that all plugins of this type are
     // configurable.
     if (!empty($data['plugin_interface']) && $plugin_class_is_configurable($data['plugin_interface'])) {
-      // $data['configurable'] = 'base';
       $data['configurable'] = PluginConfigurable::BaseConfigurable;
 
-      // IS THIS SUFFICIENT? What about the base class?
-      // what about crappy cases like inteface but no methods in the base??
+      return;
+    }
+
+    // Detect if the base class means that all plugins of this type are
+    // configurable. This is a less standard pattern but can happen?
+    if (!empty($data['base_class']) && $plugin_class_is_configurable($data['base_class'])) {
+      $data['configurable'] = PluginConfigurable::BaseConfigurable;
 
       return;
     }
