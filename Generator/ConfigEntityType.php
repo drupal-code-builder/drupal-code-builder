@@ -56,7 +56,7 @@ class ConfigEntityType extends EntityTypeBase {
     ]);
 
     $behaviour_plugins_property = PropertyDefinition::create('complex')
-      ->setName('behaviour_plugins_property')
+      ->setName('behaviour_plugins')
       ->setLabel('Behaviour plugins')
       ->setDescription("Associating a plugin type with a config entity allows different entities to have different behaviours, based on plugins. For example, blocks and media types in Drupal core.")
       ->setMultiple(TRUE)
@@ -97,7 +97,7 @@ class ConfigEntityType extends EntityTypeBase {
           ->setOptionSetDefinition(\DrupalCodeBuilder\Factory::getTask('ReportDataTypes'))
           ->setOptionsSorting(OptionsSortOrder::Label),
       ]);
-    $definition->addPropertyAfter('behaviour_plugins_property', $config_schema_property);
+    $definition->addPropertyAfter('behaviour_plugins', $config_schema_property);
 
     $definition->getProperty('parent_class_name')
       ->setDefault(
