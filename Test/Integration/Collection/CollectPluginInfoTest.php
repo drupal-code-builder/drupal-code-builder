@@ -2,6 +2,7 @@
 
 namespace DrupalCodeBuilder\Test\Integration\Collection;
 
+use DrupalCodeBuilder\Enum\PluginConfigurable;
 use DrupalCodeBuilder\Task\Collect\PluginTypesCollector;
 use ReflectionMethod;
 
@@ -186,6 +187,7 @@ class CollectPluginInfoTest extends CollectionTestBase {
     $this->assertEquals('Drupal\filter\Plugin\FilterInterface', $help_section_type_info['plugin_interface']);
     $this->assertEquals('Drupal\filter\Annotation\Filter', $help_section_type_info['plugin_definition_annotation_name']);
     $this->assertEquals('Drupal\filter\Plugin\FilterBase', $help_section_type_info['base_class']);
+    $this->assertEquals(PluginConfigurable::BaseConfigurable, $help_section_type_info['configurable']);
   }
 
 }
