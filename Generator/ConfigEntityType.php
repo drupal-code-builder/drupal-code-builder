@@ -335,10 +335,17 @@ class ConfigEntityType extends EntityTypeBase {
         case 'label':
         case 'text':
           $php_type = 'string';
+          $default = '';
+          break;
+
+        case 'array':
+          $php_type = 'array';
+          $default = [];
           break;
 
         default:
           $php_type = $schema_item->type->value;
+          $default = NULL;
       }
 
       $this->properties[] = $this->createPropertyBlock(
@@ -346,6 +353,7 @@ class ConfigEntityType extends EntityTypeBase {
         $php_type,
         [
           'docblock_first_line' => $schema_item->label->value . '.',
+          'default' => $default,
         ]
         // TODO: default value?
       );
