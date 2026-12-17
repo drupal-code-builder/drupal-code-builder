@@ -14,11 +14,17 @@ enum PluginConfigurable {
 
   /**
    * The plugins are all configurable.
+   *
+   * This is the case if either the plugin interface or base class implement the
+   * relevant interface.
    */
   case BaseConfigurable;
 
   /**
    * Plugins may be configurable.
+   *
+   * This is the case if only specific plugin instances implement the relevant
+   * interface.
    */
   case OptionallyConfigurable;
 
