@@ -193,6 +193,54 @@ class ComponentPluginType10Test extends TestBase {
   }
 
   /**
+   * Test a plugin type with attribute plugins and configurable.
+   */
+  function testAttributePluginTypeConfigurable() {
+    $module_data = [
+      'base' => 'module',
+      'root_name' => 'test_module',
+      'readable_name' => 'Test module',
+      'short_description' => 'Test Module description',
+      'hooks' => [
+      ],
+      'plugin_types' => [
+        0 => [
+          'discovery_type' => 'attribute',
+          'plugin_type' => 'cat_feeder',
+          'functionality' => [
+            'configurable',
+            'form',
+          ],
+        ],
+      ],
+      'readme' => FALSE,
+    ];
+    $files = $this->generateModuleFiles($module_data);
+
+    $this->assertFiles([
+      'test_module.info.yml',
+      'src/CatFeederManager.php',
+      'src/Attribute/CatFeeder.php',
+      'src/Plugin/CatFeeder/CatFeederBase.php',
+      'src/Plugin/CatFeeder/CatFeederInterface.php',
+      'test_module.services.yml',
+      'test_module.plugin_type.yml',
+      'test_module.api.php',
+    ], $files);
+
+    $plugin_interface_file = $files['src/Plugin/CatFeeder/CatFeederInterface.php'];
+    $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_interface_file);
+    $php_tester->assertDrupalCodingStandards();
+    $php_tester->assertHasInterface('Drupal\test_module\Plugin\CatFeeder\CatFeederInterface');
+    $php_tester->assertInterfaceHasParents([
+      'Drupal\Component\Plugin\PluginInspectionInterface',
+      'Drupal\Component\Plugin\DerivativeInspectionInterface',
+      'Drupal\Component\Plugin\ConfigurableInterface',
+      'Drupal\Core\Plugin\PluginFormInterface',
+    ]);
+  }
+
+  /**
    * Tests the plugin type manager service name.
    */
   function testPluginTypeManagerName() {

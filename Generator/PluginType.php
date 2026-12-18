@@ -577,17 +577,25 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
 
     $plugin_relative_namespace_pieces = explode('\\', $this->component_data->plugin_relative_namespace->value);
 
+    $interface_parents = [
+      // The interfaces that PluginBase implements, since we use that as the
+      // parent of the generated plugin base class.
+      '\Drupal\Component\Plugin\PluginInspectionInterface',
+      '\Drupal\Component\Plugin\DerivativeInspectionInterface',
+    ];
+    if ($this->component_data->functionality->hasValue('configurable')) {
+      $interface_parents[] = '\Drupal\Component\Plugin\ConfigurableInterface';
+    }
+    if ($this->component_data->functionality->hasValue('form')) {
+      $interface_parents[] = '\Drupal\Core\Plugin\PluginFormInterface';
+    }
+
     $components['interface'] = [
       'component_type' => 'PHPInterfaceFile',
       'plain_class_name' => $this->component_data->plugin_plain_class_name->value . 'Interface',
       'relative_namespace' => 'Plugin\\' . $this->component_data->plugin_relative_namespace->value,
       'docblock_first_line' => "Interface for {$this->component_data->plugin_label->value} plugins.",
-      'parent_interface_names' => [
-        // The interfaces that PluginBase implements, since we use that as the
-        // parent of the generated plugin base class.
-        '\Drupal\Component\Plugin\PluginInspectionInterface',
-        '\Drupal\Component\Plugin\DerivativeInspectionInterface',
-      ]
+      'parent_interface_names' => $interface_parents,
     ];
 
     $components['base_class'] = [
