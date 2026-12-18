@@ -254,7 +254,7 @@ class ConfigEntityType extends EntityTypeBase {
           'type' => 'text',
         ],
         [
-          'name' => $behaviour_plugin->plugin_type_id->value . '_configuration',
+          'name' => $behaviour_plugin->plugin_type_id->value . '_config',
           'label' => ucfirst($plugin_type_data['type_label']) . ' plugin configuration',
           'type' => 'array',
         ],

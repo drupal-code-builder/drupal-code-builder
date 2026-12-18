@@ -243,7 +243,7 @@ class ComponentConfigEntityType10Test extends TestBase {
     $php_tester->assertClassHasParent('Drupal\Core\Config\Entity\ConfigEntityBase');
     $php_tester->assertClassHasInterfaces(['Drupal\test_module\Entity\KittyCatInterface']);
     $php_tester->assertClassHasProtectedProperty('filter', 'string', '');
-    $php_tester->assertClassHasProtectedProperty('filter_configuration', 'array', []);
+    $php_tester->assertClassHasProtectedProperty('filter_config', 'array', []);
   }
 
   /**
