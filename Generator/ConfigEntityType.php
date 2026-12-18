@@ -240,65 +240,64 @@ class ConfigEntityType extends EntityTypeBase {
       }
     }
 
-    // Add entity properties for plugins. This needs to be done after the form
-    // elements are made, as the form elements for plugins are different.
-    $task_report_plugins = \DrupalCodeBuilder\Factory::getTask('ReportPluginData');
-    $plugin_types_data = $task_report_plugins->listPluginData();
+    if (!$this->component_data->behaviour_plugins->isEmpty()) {
+      $task_report_plugins = \DrupalCodeBuilder\Factory::getTask('ReportPluginData');
+      $plugin_types_data = $task_report_plugins->listPluginData();
 
-    foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
-      $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
+      // Add entity properties for plugins. This needs to be done after the form
+      // elements are made, as the form elements for plugins are different.
+      foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
+        $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
 
-      $this->component_data->entity_properties->add([
-        [
-          'name' => $behaviour_plugin->plugin_type_id->value,
-          'label' => ucfirst($plugin_type_data['type_label']) . ' plugin',
-          'type' => 'text',
-        ],
-        [
-          'name' => $behaviour_plugin->plugin_type_id->value . '_config',
-          'label' => ucfirst($plugin_type_data['type_label']) . ' plugin configuration',
-          'type' => 'array',
-        ],
-      ]);
-      // The class property for the plugin collection isn't added here, because
-      // it's not an *entity* property (and so is not in the config export, or
-      // the config schema).
-    }
+        $this->component_data->entity_properties->add([
+          [
+            'name' => $behaviour_plugin->plugin_type_id->value,
+            'label' => ucfirst($plugin_type_data['type_label']) . ' plugin',
+            'type' => 'text',
+          ],
+          [
+            'name' => $behaviour_plugin->plugin_type_id->value . '_config',
+            'label' => ucfirst($plugin_type_data['type_label']) . ' plugin configuration',
+            'type' => 'array',
+          ],
+        ]);
+        // The class property for the plugin collection isn't added here, because
+        // it's not an *entity* property (and so is not in the config export, or
+        // the config schema).
+      }
 
-    // Add methods for plugin collections.
-    if ($this->component_data->behaviour_plugins->isEmpty()) {
+      // Add methods for plugin collections.
+      foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
+        $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
 
-    }
-    foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
-      $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
+        $plugin_type_id = $behaviour_plugin->plugin_type_id->value;
+        $collection_property_name = $behaviour_plugin->plugin_type_id->value . 'PluginCollection';
 
-      $plugin_type_id = $behaviour_plugin->plugin_type_id->value;
-      $collection_property_name = $behaviour_plugin->plugin_type_id->value . 'PluginCollection';
-
-      $components['get_collection_' . $plugin_type_id] = [
-        'component_type' => 'PHPFunction',
-        'function_name' => 'get' . CaseString::snake($plugin_type_id)->pascal() . 'PluginCollection',
-        'containing_component' => '%requester',
-        'prefixes' => ['protected'],
-        'parameters' => [],
-        'return' => [
-          'return_type' => '\Drupal\Component\Plugin\DefaultSingleLazyPluginCollection',
-          'description' => 'The plugin collection.',
-        ],
-        'function_docblock_lines' => [
-          'Encapsulates the creation of the foo type plugin collection.',
-        ],
-        'body' => [
-          "if (!£this->{$collection_property_name}) {",
-          "  £this->{$collection_property_name} = new \Drupal\Component\Plugin\DefaultSingleLazyPluginCollection(",
-          "    \Drupal::service('{$plugin_type_data['service_id']}'),",
-          "    £this->{$plugin_type_id},",
-          "    £this->{$plugin_type_id}_config,",
-          "  );",
-          "}",
-          "return £this->{$collection_property_name};",
-        ],
-      ];
+        $components['get_collection_' . $plugin_type_id] = [
+          'component_type' => 'PHPFunction',
+          'function_name' => 'get' . CaseString::snake($plugin_type_id)->pascal() . 'PluginCollection',
+          'containing_component' => '%requester',
+          'prefixes' => ['protected'],
+          'parameters' => [],
+          'return' => [
+            'return_type' => '\Drupal\Component\Plugin\DefaultSingleLazyPluginCollection',
+            'description' => 'The plugin collection.',
+          ],
+          'function_docblock_lines' => [
+            'Encapsulates the creation of the foo type plugin collection.',
+          ],
+          'body' => [
+            "if (!£this->{$collection_property_name}) {",
+            "  £this->{$collection_property_name} = new \Drupal\Component\Plugin\DefaultSingleLazyPluginCollection(",
+            "    \Drupal::service('{$plugin_type_data['service_id']}'),",
+            "    £this->{$plugin_type_id},",
+            "    £this->{$plugin_type_id}_config,",
+            "  );",
+            "}",
+            "return £this->{$collection_property_name};",
+          ],
+        ];
+      }
     }
 
     $entity_config_key = $this->component_data->entity_type_id->value;
