@@ -266,16 +266,30 @@ class ConfigEntityType extends EntityTypeBase {
         // the config schema).
       }
 
-      // Add methods for plugin collections.
+      $collection_return = [];
+
+      $components['get_collections'] = [
+        'component_type' => 'PHPFunction',
+        'function_name' => 'getPluginCollections',
+        'containing_component' => '%requester',
+        'prefixes' => ['public'],
+        'parameters' => [],
+        'docblock_inherit' => TRUE,
+        // The body is set later once it is built up.
+      ];
+
       foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
         $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
 
         $plugin_type_id = $behaviour_plugin->plugin_type_id->value;
         $collection_property_name = $behaviour_plugin->plugin_type_id->value . 'PluginCollection';
+        $collection_method_name = 'get' . CaseString::snake($plugin_type_id)->pascal() . 'PluginCollection';
+
+        $collection_return[] = "  '{$plugin_type_id}_config' => £this->{$collection_method_name}(),";
 
         $components['get_collection_' . $plugin_type_id] = [
           'component_type' => 'PHPFunction',
-          'function_name' => 'get' . CaseString::snake($plugin_type_id)->pascal() . 'PluginCollection',
+          'function_name' => $collection_method_name,
           'containing_component' => '%requester',
           'prefixes' => ['protected'],
           'parameters' => [],
@@ -298,6 +312,13 @@ class ConfigEntityType extends EntityTypeBase {
           ],
         ];
       }
+
+      // Add the body to the getPluginCollections() method.
+      $components['get_collections']['body'] = [
+        "return [",
+        ...$collection_return,
+        "];",
+      ];
     }
 
     $entity_config_key = $this->component_data->entity_type_id->value;
