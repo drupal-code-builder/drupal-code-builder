@@ -259,6 +259,9 @@ class ConfigEntityType extends EntityTypeBase {
           'type' => 'array',
         ],
       ]);
+      // The class property for the plugin collection isn't added here, because
+      // it's not an *entity* property (and so is not in the config export, or
+      // the config schema).
     }
 
     $entity_config_key = $this->component_data->entity_type_id->value;
@@ -362,6 +365,21 @@ class ConfigEntityType extends EntityTypeBase {
           'default' => $default,
         ]
         // TODO: default value?
+      );
+    }
+
+    // Create properties for plugin collections.
+    $task_report_plugins = \DrupalCodeBuilder\Factory::getTask('ReportPluginData');
+    $plugin_types_data = $task_report_plugins->listPluginData();
+    foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
+      $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
+
+      $this->properties[] = $this->createPropertyBlock(
+        $behaviour_plugin->plugin_type_id->value . 'PluginCollection',
+        '\Drupal\Component\Plugin\DefaultSingleLazyPluginCollection',
+        [
+          'docblock_first_line' => "The plugin collection that holds the {$plugin_type_data['type_label']} plugin for this entity.",
+        ],
       );
     }
   }
