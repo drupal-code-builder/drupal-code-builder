@@ -149,6 +149,8 @@ class ConfigEntityType extends EntityTypeBase {
     $components = parent::requiredComponents();
 
     // Filthy hack.
+    // Add entity properties for the plugin ID and label. We'll add more
+    // properties once the form elements are made.
     $label = $this->component_data->entity_properties->insertBefore(0);
     $label->set([
       'name' => 'label',
@@ -162,27 +164,6 @@ class ConfigEntityType extends EntityTypeBase {
       'label' => 'Machine name',
       'type' => 'text',
     ]);
-
-    // Add entity properties for plugins.
-    $task_report_plugins = \DrupalCodeBuilder\Factory::getTask('ReportPluginData');
-    $plugin_types_data = $task_report_plugins->listPluginData();
-
-    foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
-      $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
-
-      $this->component_data->entity_properties->add([
-        [
-          'name' => $behaviour_plugin->plugin_type_id->value,
-          'label' => ucfirst($plugin_type_data['type_label']) . ' plugin',
-          'type' => 'text',
-        ],
-        [
-          'name' => $behaviour_plugin->plugin_type_id->value . '_configuration',
-          'label' => ucfirst($plugin_type_data['type_label']) . ' plugin configuration',
-          'type' => 'array',
-        ],
-      ]);
-    }
 
     // Add form elements for the form handlers, if present.
     $form_handlers_to_add_form_elements_to = [];
@@ -256,6 +237,28 @@ class ConfigEntityType extends EntityTypeBase {
           ],
         ];
       }
+    }
+
+    // Add entity properties for plugins. This needs to be done after the form
+    // elements are made, as the form elements for plugins are different.
+    $task_report_plugins = \DrupalCodeBuilder\Factory::getTask('ReportPluginData');
+    $plugin_types_data = $task_report_plugins->listPluginData();
+
+    foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
+      $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
+
+      $this->component_data->entity_properties->add([
+        [
+          'name' => $behaviour_plugin->plugin_type_id->value,
+          'label' => ucfirst($plugin_type_data['type_label']) . ' plugin',
+          'type' => 'text',
+        ],
+        [
+          'name' => $behaviour_plugin->plugin_type_id->value . '_configuration',
+          'label' => ucfirst($plugin_type_data['type_label']) . ' plugin configuration',
+          'type' => 'array',
+        ],
+      ]);
     }
 
     $entity_config_key = $this->component_data->entity_type_id->value;
