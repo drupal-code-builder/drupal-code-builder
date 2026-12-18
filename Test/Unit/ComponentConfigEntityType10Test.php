@@ -247,6 +247,19 @@ class ComponentConfigEntityType10Test extends TestBase {
     $php_tester->assertClassHasProtectedProperty('filterPluginCollection', 'Drupal\Component\Plugin\DefaultSingleLazyPluginCollection');
     $php_tester->assertHasMethod('getPluginCollections');
     $php_tester->assertHasMethod('getFilterPluginCollection');
+
+    $schema_file = $files['config/schema/test_module.schema.yml'];
+    dump($schema_file);
+    $yaml_tester = new YamlTester($schema_file);
+    $yaml_tester->assertHasProperty('test_module.kitty_cat.*');
+    $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'type'], 'config_entity');
+    $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'label'], 'Kitty Cat');
+
+    $yaml_tester->assertHasProperty(['test_module.kitty_cat.*', 'mapping', 'id']);
+    $yaml_tester->assertHasProperty(['test_module.kitty_cat.*', 'mapping', 'label']);
+    $yaml_tester->assertHasProperty(['test_module.kitty_cat.*', 'mapping', 'filter']);
+    // foo.foo_availability.plugin.[%parent.foo_type]
+    $yaml_tester->assertHasProperty(['test_module.kitty_cat.*', 'mapping', 'filter_config']);
   }
 
   /**

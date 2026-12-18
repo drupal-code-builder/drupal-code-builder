@@ -331,6 +331,14 @@ class ConfigEntityType extends EntityTypeBase {
         'label' => $schema_item->label->value,
       ];
     }
+    foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
+      $plugin_type_id = $behaviour_plugin->plugin_type_id->value;
+      $plugin_type_data = $plugin_types_data[$plugin_type_id];
+
+      // Change the schema type of the plugin config property.
+      // TODO how do we get this from the plugin type??
+      $schema_properties_yml[$plugin_type_id . '_config']['type'] = "{$module}.{$entity_config_key}.plugin.[%parent.{$plugin_type_id}]";
+    }
 
     $components["config/schema/%module.schema.yml"] = [
       'component_type' => 'ConfigSchema',
