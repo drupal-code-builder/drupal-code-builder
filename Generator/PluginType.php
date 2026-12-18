@@ -212,6 +212,15 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ->setDescription("Services to inject into the plugin base class.")
         ->setMultiple(TRUE)
         ->setOptionSetDefinition(\DrupalCodeBuilder\Factory::getTask('ReportServiceData')),
+      'functionality' => PropertyDefinition::create('string')
+        // Presets provided by child classes.
+        ->setLabel('Plugin functionality')
+        ->setDescription("Characteristics of the plugin type that provide different kinds of functionality.")
+        ->setMultiple(TRUE)
+        ->setOptionsArray([
+          'configurable' => 'Configurable',
+          'form' => 'Plugin form',
+        ]),
       // TODO: move these 3 universal properties to a helper method.
       'root_component_name' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
