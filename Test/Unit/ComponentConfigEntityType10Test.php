@@ -236,6 +236,14 @@ class ComponentConfigEntityType10Test extends TestBase {
     $entity_class_file = $files['src/Entity/KittyCat.php'];
 
     dump($entity_class_file);
+
+    $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $entity_class_file);
+    $php_tester->assertDrupalCodingStandards();
+    $php_tester->assertHasClass('Drupal\test_module\Entity\KittyCat');
+    $php_tester->assertClassHasParent('Drupal\Core\Config\Entity\ConfigEntityBase');
+    $php_tester->assertClassHasInterfaces(['Drupal\test_module\Entity\KittyCatInterface']);
+    $php_tester->assertClassHasProtectedProperty('filter', 'string', '');
+    $php_tester->assertClassHasProtectedProperty('filter_configuration', 'array', []);
   }
 
   /**
