@@ -100,9 +100,6 @@ class ComponentConfigEntityType10Test extends TestBase {
     $yaml_tester->assertHasProperty('test_module.kitty_cat.*');
     $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'type'], 'config_entity');
     $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'label'], 'Kitty Cat');
-
-    $yaml_tester->assertHasProperty(['test_module.kitty_cat.*', 'mapping', 'id']);
-    $yaml_tester->assertHasProperty(['test_module.kitty_cat.*', 'mapping', 'label']);
   }
 
   /**

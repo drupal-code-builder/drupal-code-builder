@@ -613,6 +613,23 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'docblock_first_line' => "Base class for {$this->component_data->plugin_label->value} plugins.",
     ];
 
+    // TODO remove on < 11
+    // TODO on D10, need methods but CBA!
+    if ($this->component_data->functionality->hasValue('configurable')) {
+      $components['base_class']['traits'][] = '\Drupal\Core\Plugin\ConfigurableTrait';
+
+      // Config schema for plugins of this type.
+      $components['config/schema/%module.schema.yml'] = [
+        'component_type' => 'ConfigSchema',
+        'yaml_data' => [
+          "%module.{$this->component_data->plugin_type->value}_plugin.*"=> [
+            'type' => 'mapping',
+            'label' => $this->component_data->plugin_label->value . ' configuration',
+          ],
+        ],
+      ];
+    }
+
     $module = $this->component_data->root_component_name->value;
     $components['plugin_type_yml'] = [
       'component_type' => 'YMLFile',

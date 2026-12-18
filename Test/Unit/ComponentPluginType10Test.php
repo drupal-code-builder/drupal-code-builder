@@ -223,6 +223,7 @@ class ComponentPluginType10Test extends TestBase {
       'src/Attribute/CatFeeder.php',
       'src/Plugin/CatFeeder/CatFeederBase.php',
       'src/Plugin/CatFeeder/CatFeederInterface.php',
+      'config/schema/test_module.schema.yml',
       'test_module.services.yml',
       'test_module.plugin_type.yml',
       'test_module.api.php',
@@ -238,6 +239,20 @@ class ComponentPluginType10Test extends TestBase {
       'Drupal\Component\Plugin\ConfigurableInterface',
       'Drupal\Core\Plugin\PluginFormInterface',
     ]);
+
+    // Check the plugin base class file.
+    $plugin_base_file = $files["src/Plugin/CatFeeder/CatFeederBase.php"];
+
+    $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_base_file);
+    $php_tester->assertDrupalCodingStandards();
+    $php_tester->assertClassHasTraits(['Drupal\Core\Plugin\ConfigurableTrait']);
+
+    $schema_file = $files['config/schema/test_module.schema.yml'];
+
+    $yaml_tester = new YamlTester($schema_file);
+    $yaml_tester->assertHasProperty('test_module.cat_feeder_plugin.*');
+    $yaml_tester->assertPropertyHasValue(['test_module.cat_feeder_plugin.*', 'type'], 'mapping');
+    $yaml_tester->assertPropertyHasValue(['test_module.cat_feeder_plugin.*', 'label'], 'Cat Feeder configuration');
   }
 
   /**
