@@ -1101,8 +1101,8 @@ class PluginTypesCollector extends CollectorBase  {
   /**
    * Detects whether plugins are configurable.
    *
-   * This adds a property 'configurable' if the plugin interface shows that
-   * plugins of this type are configurable.
+   * This adds a property 'configurable' whose value is a PluginConfigurable
+   * enum.
    *
    * @param array &$data
    *   The array of data for the plugin type.
