@@ -1102,7 +1102,8 @@ class PluginTypesCollector extends CollectorBase  {
    * Detects whether plugins are configurable.
    *
    * This adds a property 'configurable' whose value is a PluginConfigurable
-   * enum.
+   * enum value. (The backed value is used to avoid problems when reading the
+   * stored analysis data.)
    *
    * @param array &$data
    *   The array of data for the plugin type.
@@ -1119,7 +1120,7 @@ class PluginTypesCollector extends CollectorBase  {
     // Detect if the interface means that all plugins of this type are
     // configurable.
     if (!empty($data['plugin_interface']) && $plugin_class_is_configurable($data['plugin_interface'])) {
-      $data['configurable'] = PluginConfigurable::BaseConfigurable;
+      $data['configurable'] = PluginConfigurable::BaseConfigurable->value;
 
       return;
     }
@@ -1127,7 +1128,7 @@ class PluginTypesCollector extends CollectorBase  {
     // Detect if the base class means that all plugins of this type are
     // configurable. This is a less standard pattern but can happen?
     if (!empty($data['base_class']) && $plugin_class_is_configurable($data['base_class'])) {
-      $data['configurable'] = PluginConfigurable::BaseConfigurable;
+      $data['configurable'] = PluginConfigurable::BaseConfigurable->value;
 
       return;
     }
@@ -1137,14 +1138,14 @@ class PluginTypesCollector extends CollectorBase  {
 
     foreach ($plugin_classes as $plugin_class) {
       if ($plugin_class_is_configurable($plugin_class)) {
-        $data['configurable'] = PluginConfigurable::OptionallyConfigurable;
+        $data['configurable'] = PluginConfigurable::OptionallyConfigurable->value;
 
         // Bail once we've found one class.
         return;
       }
     }
 
-    $data['configurable'] = PluginConfigurable::NotConfigurable;
+    $data['configurable'] = PluginConfigurable::NotConfigurable->value;
   }
 
   /**
