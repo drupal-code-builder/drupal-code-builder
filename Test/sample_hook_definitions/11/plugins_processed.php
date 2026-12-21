@@ -22,8 +22,7 @@ array (
     'plugin_interface_filepath' => 'core/lib/Drupal/Core/Block/BlockPluginInterface.php',
     'base_class' => 'Drupal\\Core\\Block\\BlockBase',
     'base_class_has_di' => false,
-    'configurable' => 
-    \DrupalCodeBuilder\Enum\PluginConfigurable::BaseConfigurable,
+    'configurable' => 'config',
     'config_schema_prefix' => 'block.settings.',
     'plugin_properties' => 
     array (
@@ -174,8 +173,7 @@ array (
     'plugin_interface_filepath' => 'core/lib/Drupal/Core/Render/Element/ElementInterface.php',
     'base_class' => 'Drupal\\Core\\Render\\Element\\RenderElementBase',
     'base_class_has_di' => false,
-    'configurable' => 
-    \DrupalCodeBuilder\Enum\PluginConfigurable::NotConfigurable,
+    'configurable' => 'no_config',
     'plugin_properties' => 
     array (
       'id' => 
@@ -229,8 +227,7 @@ array (
     'plugin_interface_filepath' => 'core/lib/Drupal/Core/Field/FormatterInterface.php',
     'base_class' => 'Drupal\\Core\\Field\\FormatterBase',
     'base_class_has_di' => true,
-    'configurable' => 
-    \DrupalCodeBuilder\Enum\PluginConfigurable::BaseConfigurable,
+    'configurable' => 'config',
     'config_schema_prefix' => 'field.formatter.settings.',
     'constructor_fixed_parameters' => 
     array (
@@ -414,8 +411,7 @@ array (
     'plugin_interface_filepath' => 'core/modules/filter/src/Plugin/FilterInterface.php',
     'base_class' => 'Drupal\\filter\\Plugin\\FilterBase',
     'base_class_has_di' => false,
-    'configurable' => 
-    \DrupalCodeBuilder\Enum\PluginConfigurable::BaseConfigurable,
+    'configurable' => 'config',
     'config_schema_prefix' => 'filter_settings.',
     'plugin_properties' => 
     array (
@@ -542,8 +538,7 @@ array (
     'plugin_interface_filepath' => 'core/modules/image/src/ImageEffectInterface.php',
     'base_class' => 'Drupal\\image\\ImageEffectBase',
     'base_class_has_di' => true,
-    'configurable' => 
-    \DrupalCodeBuilder\Enum\PluginConfigurable::BaseConfigurable,
+    'configurable' => 'config',
     'config_schema_prefix' => 'image.effect.',
     'construction' => 
     array (
@@ -674,8 +669,7 @@ array (
     ),
     'base_class' => 'Drupal\\Core\\Menu\\MenuLinkBase',
     'base_class_has_di' => false,
-    'configurable' => 
-    \DrupalCodeBuilder\Enum\PluginConfigurable::NotConfigurable,
+    'configurable' => 'no_config',
     'plugin_properties' => 
     array (
     ),
@@ -717,8 +711,7 @@ array (
     ),
     'base_class' => 'Drupal\\Core\\Menu\\LocalActionDefault',
     'base_class_has_di' => true,
-    'configurable' => 
-    \DrupalCodeBuilder\Enum\PluginConfigurable::NotConfigurable,
+    'configurable' => 'no_config',
     'construction' => 
     array (
       0 => 
@@ -768,8 +761,7 @@ array (
     ),
     'base_class' => 'Drupal\\Core\\Menu\\LocalTaskDefault',
     'base_class_has_di' => false,
-    'configurable' => 
-    \DrupalCodeBuilder\Enum\PluginConfigurable::NotConfigurable,
+    'configurable' => 'no_config',
     'plugin_properties' => 
     array (
     ),
@@ -798,8 +790,7 @@ array (
     ),
     'base_class' => 'Symfony\\Component\\Validator\\Constraint',
     'base_class_has_di' => false,
-    'configurable' => 
-    \DrupalCodeBuilder\Enum\PluginConfigurable::NotConfigurable,
+    'configurable' => 'no_config',
     'plugin_properties' => 
     array (
       'id' => 
@@ -853,8 +844,7 @@ array (
     'plugin_interface_filepath' => 'core/modules/views/src/Plugin/views/ViewsHandlerInterface.php',
     'base_class' => 'Drupal\\views\\Plugin\\views\\area\\AreaPluginBase',
     'base_class_has_di' => true,
-    'configurable' => 
-    \DrupalCodeBuilder\Enum\PluginConfigurable::NotConfigurable,
+    'configurable' => 'no_config',
     'config_schema_prefix' => 'views.area.',
     'plugin_properties' => 
     array (
