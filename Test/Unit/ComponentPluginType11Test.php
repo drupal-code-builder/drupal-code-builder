@@ -12,14 +12,14 @@ use DrupalCodeBuilder\Test\Unit\Parsing\YamlTester;
 #[Group('yaml')]
 #[Group('di')]
 #[Group('attributes')]
-class ComponentPluginType10Test extends TestBase {
+class ComponentPluginType11Test extends TestBase {
 
   /**
    * The Drupal core major version to set up for this test.
    *
    * @var int
    */
-  protected $drupalMajorVersion = 10;
+  protected $drupalMajorVersion = 11;
 
   /**
    * Test a plugin type with attribute plugins.
@@ -190,6 +190,72 @@ class ComponentPluginType10Test extends TestBase {
     // We know the syntax is fine from the earlier assertion, so just check the
     // right class is there.
     $this->assertStringContainsString('Caaaaat::class', $plugin_manager_file);
+  }
+
+  /**
+   * Test a plugin type with attribute plugins and configurable.
+   */
+  function testAttributePluginTypeConfigurable() {
+    $module_data = [
+      'base' => 'module',
+      'root_name' => 'test_module',
+      'readable_name' => 'Test module',
+      'short_description' => 'Test Module description',
+      'hooks' => [
+      ],
+      'plugin_types' => [
+        0 => [
+          'discovery_type' => 'attribute',
+          'plugin_type' => 'cat_feeder',
+          'functionality' => [
+            'configurable',
+            'form',
+          ],
+        ],
+      ],
+      'readme' => FALSE,
+    ];
+    $files = $this->generateModuleFiles($module_data);
+
+    $this->assertFiles([
+      'test_module.info.yml',
+      'src/CatFeederManager.php',
+      'src/Attribute/CatFeeder.php',
+      'src/Plugin/CatFeeder/CatFeederBase.php',
+      'src/Plugin/CatFeeder/CatFeederInterface.php',
+      'config/schema/test_module.schema.yml',
+      'test_module.services.yml',
+      'test_module.plugin_type.yml',
+      'test_module.api.php',
+    ], $files);
+
+    $plugin_interface_file = $files['src/Plugin/CatFeeder/CatFeederInterface.php'];
+    $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_interface_file);
+    $php_tester->assertDrupalCodingStandards();
+    $php_tester->assertHasInterface('Drupal\test_module\Plugin\CatFeeder\CatFeederInterface');
+    $php_tester->assertInterfaceHasParents([
+      'Drupal\Component\Plugin\PluginInspectionInterface',
+      'Drupal\Component\Plugin\DerivativeInspectionInterface',
+      'Drupal\Component\Plugin\ConfigurableInterface',
+      'Drupal\Core\Plugin\PluginFormInterface',
+    ]);
+
+    // Check the plugin base class file.
+    $plugin_base_file = $files["src/Plugin/CatFeeder/CatFeederBase.php"];
+
+    $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_base_file);
+    $php_tester->assertDrupalCodingStandards();
+    $php_tester->assertClassHasParent('Drupal\Core\Plugin\ConfigurablePluginBase');
+    $php_tester->assertHasMethod('buildConfigurationForm');
+    $php_tester->assertHasMethod('validateConfigurationForm');
+    $php_tester->assertHasMethod('submitConfigurationForm');
+
+    $schema_file = $files['config/schema/test_module.schema.yml'];
+
+    $yaml_tester = new YamlTester($schema_file);
+    $yaml_tester->assertHasProperty('test_module.cat_feeder_plugin.*');
+    $yaml_tester->assertPropertyHasValue(['test_module.cat_feeder_plugin.*', 'type'], 'mapping');
+    $yaml_tester->assertPropertyHasValue(['test_module.cat_feeder_plugin.*', 'label'], 'Cat Feeder configuration');
   }
 
   /**

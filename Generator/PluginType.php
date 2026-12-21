@@ -17,6 +17,7 @@ use MutableTypedData\Definition\VariantDefinition;
  */
 class PluginType extends BaseGenerator implements AdoptableInterface {
 
+  use FormMethodsTrait;
   use NameFormattingTrait;
 
   /**
@@ -212,6 +213,22 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ->setDescription("Services to inject into the plugin base class.")
         ->setMultiple(TRUE)
         ->setOptionSetDefinition(\DrupalCodeBuilder\Factory::getTask('ReportServiceData')),
+      'functionality' => PropertyDefinition::create('string')
+        ->setLabel('Plugin functionality')
+        ->setDescription("Characteristics of the plugin type that provide different kinds of functionality.")
+        ->setMultiple(TRUE)
+        ->setOptions(
+          new OptionDefinition(
+            'configurable',
+            'Configurable',
+            'Plugins are configurable.'
+          ),
+          new OptionDefinition(
+            'form',
+            'Form',
+            'Plugins provide a form.'
+          ),
+        ),
       // TODO: move these 3 universal properties to a helper method.
       'root_component_name' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
@@ -568,17 +585,25 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
 
     $plugin_relative_namespace_pieces = explode('\\', $this->component_data->plugin_relative_namespace->value);
 
+    $interface_parents = [
+      // The interfaces that PluginBase implements, since we use that as the
+      // parent of the generated plugin base class.
+      '\Drupal\Component\Plugin\PluginInspectionInterface',
+      '\Drupal\Component\Plugin\DerivativeInspectionInterface',
+    ];
+    if ($this->component_data->functionality->hasValue('configurable')) {
+      $interface_parents[] = '\Drupal\Component\Plugin\ConfigurableInterface';
+    }
+    if ($this->component_data->functionality->hasValue('form')) {
+      $interface_parents[] = '\Drupal\Core\Plugin\PluginFormInterface';
+    }
+
     $components['interface'] = [
       'component_type' => 'PHPInterfaceFile',
       'plain_class_name' => $this->component_data->plugin_plain_class_name->value . 'Interface',
       'relative_namespace' => 'Plugin\\' . $this->component_data->plugin_relative_namespace->value,
       'docblock_first_line' => "Interface for {$this->component_data->plugin_label->value} plugins.",
-      'parent_interface_names' => [
-        // The interfaces that PluginBase implements, since we use that as the
-        // parent of the generated plugin base class.
-        '\Drupal\Component\Plugin\PluginInspectionInterface',
-        '\Drupal\Component\Plugin\DerivativeInspectionInterface',
-      ]
+      'parent_interface_names' => $interface_parents,
     ];
 
     $components['base_class'] = [
@@ -595,6 +620,27 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'abstract'=> (in_array($this->component_data->discovery_type->value, ['annotation', 'attribute'])),
       'docblock_first_line' => "Base class for {$this->component_data->plugin_label->value} plugins.",
     ];
+
+    if ($this->component_data->functionality->hasValue('configurable')) {
+      $components['base_class']['parent_class_name'] = '\Drupal\Core\Plugin\ConfigurablePluginBase';
+
+      $components += $this->getFormMethodComponents(
+        'base_class_',
+        '%requester:base_class',
+        'Configuration',
+      );
+
+      // Config schema for plugins of this type.
+      $components['config/schema/%module.schema.yml'] = [
+        'component_type' => 'ConfigSchema',
+        'yaml_data' => [
+          "%module.{$this->component_data->plugin_type->value}_plugin.*"=> [
+            'type' => 'mapping',
+            'label' => $this->component_data->plugin_label->value . ' configuration',
+          ],
+        ],
+      ];
+    }
 
     $module = $this->component_data->root_component_name->value;
     $components['plugin_type_yml'] = [

@@ -280,6 +280,11 @@ class DrupalCodeBuilderCompiledContainer extends DI\CompiledContainer{
             'Permission' => [
             7 => 'Permission7',
         ],
+            'PluginType' => [
+            10 => 'PluginType8To10',
+            9 => 'PluginType8To10',
+            8 => 'PluginType8To10',
+        ],
             'RouterItem' => [
             10 => 'RouterItem8To10',
             9 => 'RouterItem8To10',
