@@ -610,7 +610,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'component_type' => 'PluginClassBase',
       'plain_class_name' => $this->component_data->base_class_short_name->value,
       'relative_namespace' => 'Plugin\\' . $this->component_data->plugin_relative_namespace->value,
-      'parent_class_name' => '\Drupal\Component\Plugin\PluginBase',
+      'parent_class_name' => '\Drupal\Core\Plugin\PluginBase',
       'interfaces' => [$this->component_data->interface->value],
       'injected_services' => $this->component_data->base_class_injected_services->values(),
       'use_static_factory_method' => TRUE,

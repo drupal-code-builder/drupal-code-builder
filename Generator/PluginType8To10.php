@@ -21,7 +21,7 @@ class PluginType8To10 extends PluginType {
     // doesn't exist on Drupal <11.
     // TODO Add the methods to the base class for this.
     if (isset($components['base_class']['parent_class_name'])) {
-      $components['base_class']['parent_class_name'] = '\Drupal\Component\Plugin\PluginBase';
+      $components['base_class']['parent_class_name'] = '\Drupal\Core\Plugin\PluginBase';
     }
 
     return $components;
