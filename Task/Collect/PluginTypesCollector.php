@@ -68,11 +68,11 @@ class PluginTypesCollector extends CollectorBase  {
    *
    * @param \DrupalCodeBuilder\Environment\EnvironmentInterface $environment
    *   The environment object.
-   * @param ContainerBuilderGetter $method_collector
+   * @param ContainerBuilderGetter $containerBuilderGetter
    *   The container builder helper.
-   * @param MethodCollector $method_collector
+   * @param MethodCollector $methodCollector
    *   The method collector helper.
-   * @param \DrupalCodeBuilder\Task\Collect\CodeAnalyser $code_analyser
+   * @param \DrupalCodeBuilder\Task\Collect\CodeAnalyser $codeAnalyser
    *   The code analyser helper.
    */
   public function __construct(
