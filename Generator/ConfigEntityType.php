@@ -337,6 +337,7 @@ class ConfigEntityType extends EntityTypeBase {
 
       // Change the schema type of the plugin config property.
       // TODO how do we get this from the plugin type??
+      // See config_schema_prefix in plugin analysis data!
       $schema_properties_yml[$plugin_type_id . '_config']['type'] = "{$module}.{$entity_config_key}.plugin.[%parent.{$plugin_type_id}]";
     }
 
