@@ -1142,6 +1142,10 @@ class PluginTypesCollector extends CollectorBase  {
    * This expects static::addConfigurable() to have been called already, to set
    * the 'configurable' property.
    *
+   * The config schema ID prefix can be used to form the schema ID for a
+   * particular plugin, by appending the plugin ID. For example
+   * 'my_module.cat_feeder.' . $plugin_id.
+   *
    * @param array $data
    *   The array of data for the plugin type.
    */
@@ -1167,9 +1171,27 @@ class PluginTypesCollector extends CollectorBase  {
     $config_schema_definitions = $typed_config_manager->getDefinitions();
     $config_schema_ids = array_keys($config_schema_definitions);
 
-    $plugin_schema_roots = [];
+    // Pass 1: Look for a wildcard schema, .e.g. 'my_module.my_plugin.*'.
+    // Make a pattern from the plugin ID, allowing for '_' and '.' to be
+    // swapped.
+    $wildcard_pattern = str_replace('_', '.', $data['type_id']);
 
-    // Try to find a key for each plugin.
+    $candidate_wildcard_schema_ids = preg_grep("@{$wildcard_pattern}.*\.\*\$@", $config_schema_ids);
+    if (count($candidate_wildcard_schema_ids) == 1) {
+      $candidate_wildcard_schema_id = reset($candidate_wildcard_schema_ids);
+
+      // Sanity check: it should be a mapping.
+      if ($config_schema_definitions[$candidate_wildcard_schema_id]['type'] == 'mapping') {
+        $common_schema_prefix = str_replace('*', '', $candidate_wildcard_schema_id);
+
+
+        $data['config_schema_prefix'] = $common_schema_prefix;
+        return;
+      }
+    }
+
+    // Pass 2: Look for config schema for each plugin.
+    $plugin_schema_roots = [];
     foreach ($plugin_ids as $plugin_id) {
       // Get all schema IDs that end with the plugin ID.
       $candidate_schema_ids = preg_grep("@\.{$plugin_id}\$@", $config_schema_ids);
