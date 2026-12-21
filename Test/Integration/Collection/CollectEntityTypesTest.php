@@ -13,6 +13,8 @@ class CollectEntityTypesTest extends CollectionTestBase {
    * @var array
    */
   protected static $modules = [
+    'system',
+    'user',
     'node',
   ];
 

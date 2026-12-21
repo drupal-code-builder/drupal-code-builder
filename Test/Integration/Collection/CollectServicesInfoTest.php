@@ -80,7 +80,13 @@ class CollectServicesInfoTest extends CollectionTestBase {
     // 'Aware' prefix doesn't get used in the a label.
     $this->assertNotEmpty($complete_service_info['all']['event_dispatcher']);
     $event_dispatcher = $complete_service_info['all']['event_dispatcher'];
-    $this->assertEquals('\Drupal\Component\EventDispatcher\ContainerAwareEventDispatcher', $event_dispatcher['class']);
+    // The class is changed for Drupal 11; check both to be compatible across
+    // versions.
+    $this->assertTrue(
+      $event_dispatcher['class'] == '\Symfony\Component\EventDispatcher\EventDispatcher'
+      ||
+      $event_dispatcher['class'] == '\Drupal\Component\EventDispatcher\ContainerAwareEventDispatcher'
+    );
     $this->assertEquals('\Symfony\Component\EventDispatcher\EventDispatcherInterface', $event_dispatcher['interface']);
     $this->assertEquals('Event dispatcher', $event_dispatcher['label']);
     $this->assertEquals('The event dispatcher service', $event_dispatcher['description']);

@@ -60,8 +60,11 @@ class CollectHooksTest extends CollectionTestBase {
     $hook_entity_base_field_info_data = $data['core:entity']['hook_entity_base_field_info'];
 
     $this->assertEquals('hook', $hook_entity_base_field_info_data['type']);
+    // On newer versions of Drupal, the hook declaration has a return type, so
+    // use a substring assertion rather than equality to be compatible across
+    // versions.
     $this->assertEquals('hook_entity_base_field_info', $hook_entity_base_field_info_data['name']);
-    $this->assertEquals(
+    $this->assertStringContainsString(
       'function hook_entity_base_field_info(\Drupal\Core\Entity\EntityTypeInterface $entity_type)',
       $hook_entity_base_field_info_data['definition'],
       'The data has the hook definition with the fully-qualified typehint.'
