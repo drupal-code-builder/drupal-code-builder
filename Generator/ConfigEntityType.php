@@ -77,7 +77,7 @@ class ConfigEntityType extends EntityTypeBase {
           ),
           // Make a property name from the plugin type ID, as it may contain
           // dots.
-          'plugin_type_property_name' => PropertyDefinition::create('string')
+          'plugin_property_name' => PropertyDefinition::create('string')
             ->setInternal(TRUE)
             ->setCallableDefault(fn ($component_data) => str_replace('.', '_', $component_data->getParent()->plugin_type_id->value)),
       ]);
@@ -259,12 +259,12 @@ class ConfigEntityType extends EntityTypeBase {
 
         $this->component_data->entity_properties->add([
           [
-            'name' => $behaviour_plugin->plugin_type_property_name->value,
+            'name' => $behaviour_plugin->plugin_property_name->value,
             'label' => ucfirst($plugin_type_data['type_label']) . ' plugin',
             'type' => 'text',
           ],
           [
-            'name' => $behaviour_plugin->plugin_type_property_name->value . '_config',
+            'name' => $behaviour_plugin->plugin_property_name->value . '_config',
             'label' => ucfirst($plugin_type_data['type_label']) . ' plugin configuration',
             'type' => 'array',
           ],
