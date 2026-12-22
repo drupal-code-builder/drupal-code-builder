@@ -2,6 +2,7 @@
 
 namespace DrupalCodeBuilder\Task\Collect;
 
+use DrupalCodeBuilder\Enum\PluginConfigurable;
 use DrupalCodeBuilder\Environment\EnvironmentInterface;
 use DrupalCodeBuilder\Utility\CodeAnalysis\ClassLike;
 use DrupalCodeBuilder\Utility\CodeAnalysis\Variables;
@@ -1100,8 +1101,9 @@ class PluginTypesCollector extends CollectorBase  {
   /**
    * Detects whether plugins are configurable.
    *
-   * This adds a boolean property 'configurable' if the plugin interface shows
-   * that plugins of this type are configurable.
+   * This adds a property 'configurable' whose value is a PluginConfigurable
+   * enum value. (The backed value is used to avoid problems when reading the
+   * stored analysis data.)
    *
    * @param array &$data
    *   The array of data for the plugin type.
@@ -1115,10 +1117,18 @@ class PluginTypesCollector extends CollectorBase  {
       || is_subclass_of($classname, \Drupal\Component\Plugin\ConfigurablePluginInterface::class)
     );
 
-    // Detect if the base class means that all plugins of this type are
+    // Detect if the interface means that all plugins of this type are
     // configurable.
     if (!empty($data['plugin_interface']) && $plugin_class_is_configurable($data['plugin_interface'])) {
-      $data['configurable'] = TRUE;
+      $data['configurable'] = PluginConfigurable::BaseConfigurable->value;
+
+      return;
+    }
+
+    // Detect if the base class means that all plugins of this type are
+    // configurable. This is a less standard pattern but can happen?
+    if (!empty($data['base_class']) && $plugin_class_is_configurable($data['base_class'])) {
+      $data['configurable'] = PluginConfigurable::BaseConfigurable->value;
 
       return;
     }
@@ -1128,12 +1138,14 @@ class PluginTypesCollector extends CollectorBase  {
 
     foreach ($plugin_classes as $plugin_class) {
       if ($plugin_class_is_configurable($plugin_class)) {
-        $data['configurable'] = TRUE;
+        $data['configurable'] = PluginConfigurable::OptionallyConfigurable->value;
 
         // Bail once we've found one class.
         return;
       }
     }
+
+    $data['configurable'] = PluginConfigurable::NotConfigurable->value;
   }
 
   /**
@@ -1150,7 +1162,7 @@ class PluginTypesCollector extends CollectorBase  {
    *   The array of data for the plugin type.
    */
   protected function addConfigSchemaPrefix(&$data) {
-    if (empty($data['configurable'])) {
+    if (empty($data['configurable']) || $data['configurable'] == PluginConfigurable::NotConfigurable->value) {
       // Only look at configurable plugins.
       return;
     }

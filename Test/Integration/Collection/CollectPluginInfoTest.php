@@ -2,6 +2,7 @@
 
 namespace DrupalCodeBuilder\Test\Integration\Collection;
 
+use DrupalCodeBuilder\Enum\PluginConfigurable;
 use DrupalCodeBuilder\Task\Collect\PluginTypesCollector;
 use ReflectionMethod;
 
@@ -63,6 +64,7 @@ class CollectPluginInfoTest extends CollectionTestBase {
     $this->pluginTypeMenuLink();
     $this->pluginTypeFieldType();
     $this->pluginTypeFilter();
+    $this->pluginTypeActionFilter();
   }
 
   /**
@@ -86,6 +88,7 @@ class CollectPluginInfoTest extends CollectionTestBase {
     $this->assertEquals('Drupal\Core\Queue\QueueWorkerInterface', $queue_worker_type_info['plugin_interface']);
     $this->assertEquals('Drupal\Core\Annotation\QueueWorker', $queue_worker_type_info['plugin_definition_annotation_name']);
     $this->assertEquals('Drupal\Core\Queue\QueueWorkerBase', $queue_worker_type_info['base_class']);
+    $this->assertEquals(PluginConfigurable::NotConfigurable->value, $queue_worker_type_info['configurable']);
 
     $this->assertArrayHasKey('plugin_interface_methods', $queue_worker_type_info);
     $plugin_interface_methods = $queue_worker_type_info['plugin_interface_methods'];
@@ -186,6 +189,25 @@ class CollectPluginInfoTest extends CollectionTestBase {
     $this->assertEquals('Drupal\filter\Plugin\FilterInterface', $help_section_type_info['plugin_interface']);
     $this->assertEquals('Drupal\filter\Annotation\Filter', $help_section_type_info['plugin_definition_annotation_name']);
     $this->assertEquals('Drupal\filter\Plugin\FilterBase', $help_section_type_info['base_class']);
+    $this->assertEquals(PluginConfigurable::BaseConfigurable->value, $help_section_type_info['configurable']);
+  }
+
+  /**
+   * Plugins which are optionally configurable.
+   */
+  protected function pluginTypeActionFilter(): void {
+    $plugin_types_info = $this->getPluginTypeInfoFromCollector(
+      [
+        'service_id' => 'plugin.manager.action',
+        'type_id' => 'action',
+      ]
+    );
+
+    $this->assertArrayHasKey('action', $plugin_types_info, "The plugin types list has the action plugin type.");
+
+    $filter_type_info = $plugin_types_info['action'];
+
+    $this->assertEquals(PluginConfigurable::OptionallyConfigurable->value, $filter_type_info['configurable']);
   }
 
 }
