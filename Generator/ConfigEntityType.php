@@ -80,6 +80,9 @@ class ConfigEntityType extends EntityTypeBase {
           'plugin_property_name' => PropertyDefinition::create('string')
             ->setInternal(TRUE)
             ->setCallableDefault(fn ($component_data) => str_replace('.', '_', $component_data->getParent()->plugin_type_id->value)),
+          'plugin_collection_property_name' => PropertyDefinition::create('string')
+            ->setInternal(TRUE)
+            ->setCallableDefault(fn ($component_data) => CaseString::snake($component_data->getParent()->plugin_property_name->value)->camel() . 'PluginCollection'),
       ]);
     $definition->addPropertyAfter('interface_parents', $behaviour_plugins_property);
 
@@ -292,10 +295,9 @@ class ConfigEntityType extends EntityTypeBase {
         $plugin_type_id = $behaviour_plugin->plugin_type_id->value;
         $plugin_type_machine_name = str_replace('.', '_', $behaviour_plugin->plugin_type_id->value);
 
-        $collection_property_name = $plugin_type_machine_name . 'PluginCollection';
-        $collection_method_name = 'get' . CaseString::snake($plugin_type_machine_name)->pascal() . 'PluginCollection';
+        $collection_method_name = 'get' . CaseString::camel($behaviour_plugin->plugin_collection_property_name->value)->pascal();
 
-        $collection_return[] = "  '{$plugin_type_id}_config' => £this->{$collection_method_name}(),";
+        $collection_return[] = "  '{$behaviour_plugin->plugin_property_name->value}_config' => £this->{$collection_method_name}(),";
 
         $components['get_collection_' . $plugin_type_id] = [
           'component_type' => 'PHPFunction',
@@ -308,17 +310,17 @@ class ConfigEntityType extends EntityTypeBase {
             'description' => 'The plugin collection.',
           ],
           'function_docblock_lines' => [
-            'Encapsulates the creation of the foo type plugin collection.',
+            'Encapsulates the creation of the TODO type plugin collection.',
           ],
           'body' => [
-            "if (!£this->{$collection_property_name}) {",
-            "  £this->{$collection_property_name} = new \Drupal\Component\Plugin\DefaultSingleLazyPluginCollection(",
+            "if (!£this->{$behaviour_plugin->plugin_collection_property_name->value}) {",
+            "  £this->{$behaviour_plugin->plugin_collection_property_name->value} = new \Drupal\Component\Plugin\DefaultSingleLazyPluginCollection(",
             "    \Drupal::service('{$plugin_type_data['service_id']}'),",
-            "    £this->{$plugin_type_id},",
-            "    £this->{$plugin_type_id}_config,",
+            "    £this->{$behaviour_plugin->plugin_property_name->value},",
+            "    £this->{$behaviour_plugin->plugin_property_name->value}_config,",
             "  );",
             "}",
-            "return £this->{$collection_property_name};",
+            "return £this->{$behaviour_plugin->plugin_collection_property_name->value};",
           ],
         ];
       }
@@ -450,7 +452,7 @@ class ConfigEntityType extends EntityTypeBase {
       $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
 
       $this->properties[] = $this->createPropertyBlock(
-        $behaviour_plugin->plugin_type_id->value . 'PluginCollection',
+        $behaviour_plugin->plugin_collection_property_name->value,
         '\Drupal\Component\Plugin\DefaultSingleLazyPluginCollection',
         [
           'docblock_first_line' => "The plugin collection that holds the {$plugin_type_data['type_label']} plugin for this entity.",
