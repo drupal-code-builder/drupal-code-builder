@@ -252,6 +252,10 @@ class ConfigEntityType extends EntityTypeBase {
     }
 
     if (!$this->component_data->behaviour_plugins->isEmpty()) {
+      // todo force               'value' => ['\Drupal\Core\Entity\EntityWithPluginCollectionInterface'],
+
+
+
       $task_report_plugins = \DrupalCodeBuilder\Factory::getTask('ReportPluginData');
       $plugin_types_data = $task_report_plugins->listPluginData();
 
