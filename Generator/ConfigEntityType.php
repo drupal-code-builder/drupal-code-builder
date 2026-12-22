@@ -462,6 +462,7 @@ class ConfigEntityType extends EntityTypeBase {
         [
           'docblock_first_line' => "The plugin collection that holds the {$plugin_type_data['type_label']} plugin for this entity.",
         ],
+        // default should be NULL but property block has bug! TODO
       );
     }
   }
