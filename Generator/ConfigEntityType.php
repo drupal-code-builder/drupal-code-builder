@@ -75,7 +75,11 @@ class ConfigEntityType extends EntityTypeBase {
               ->setExpression("machineToLabel(get('..:plugin_type_id'))")
               ->setDependencies('..:plugin_type_id')
           ),
-          'plugin_type_property_name' => // todo default here.
+          // Make a property name from the plugin type ID, as it may contain
+          // dots.
+          'plugin_type_property_name' => PropertyDefinition::create('string')
+            ->setInternal(TRUE)
+            ->setCallableDefault(fn ($component_data) => str_replace('.', '_', $component_data->getParent()->plugin_type_id->value)),
       ]);
     $definition->addPropertyAfter('interface_parents', $behaviour_plugins_property);
 
@@ -220,7 +224,8 @@ class ConfigEntityType extends EntityTypeBase {
       ];
 
       // Add a form element for each custom entity property.
-      // TODO not the plugin properties!
+      // This is done before plugin properties are added, as those don't get
+      // elements.
       foreach ($this->component_data->entity_properties as $schema_item) {
         $property_name = $schema_item->name->value;
 
@@ -252,17 +257,14 @@ class ConfigEntityType extends EntityTypeBase {
       foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
         $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
 
-        // The plugin type ID may contain dots.
-        $plugin_type_machine_name = str_replace('.', '_', $behaviour_plugin->plugin_type_id->value);
-
         $this->component_data->entity_properties->add([
           [
-            'name' => $plugin_type_machine_name,
+            'name' => $behaviour_plugin->plugin_type_property_name->value,
             'label' => ucfirst($plugin_type_data['type_label']) . ' plugin',
             'type' => 'text',
           ],
           [
-            'name' => $plugin_type_machine_name . '_config',
+            'name' => $behaviour_plugin->plugin_type_property_name->value . '_config',
             'label' => ucfirst($plugin_type_data['type_label']) . ' plugin configuration',
             'type' => 'array',
           ],
