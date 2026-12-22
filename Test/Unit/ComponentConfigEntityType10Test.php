@@ -249,12 +249,14 @@ class ComponentConfigEntityType10Test extends TestBase {
     $php_tester->assertClassHasInterfaces(['Drupal\test_module\Entity\KittyCatInterface']);
     $php_tester->assertClassHasProtectedProperty('filter', 'string', '');
     $php_tester->assertClassHasProtectedProperty('filter_config', 'array', []);
+    $php_tester->assertClassHasProtectedProperty('image_effect', 'string', '');
+    $php_tester->assertClassHasProtectedProperty('image_effect_config', 'array', []);
     $php_tester->assertClassHasProtectedProperty('filterPluginCollection', 'Drupal\Component\Plugin\DefaultSingleLazyPluginCollection');
     $php_tester->assertHasMethod('getPluginCollections');
     $php_tester->assertHasMethod('getFilterPluginCollection');
+    $php_tester->assertHasMethod('getImageEffectPluginCollection');
 
     $schema_file = $files['config/schema/test_module.schema.yml'];
-    dump($schema_file);
     $yaml_tester = new YamlTester($schema_file);
     $yaml_tester->assertHasProperty('test_module.kitty_cat.*');
     $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'type'], 'config_entity');
@@ -262,9 +264,10 @@ class ComponentConfigEntityType10Test extends TestBase {
 
     $yaml_tester->assertHasProperty(['test_module.kitty_cat.*', 'mapping', 'id']);
     $yaml_tester->assertHasProperty(['test_module.kitty_cat.*', 'mapping', 'label']);
-    $yaml_tester->assertHasProperty(['test_module.kitty_cat.*', 'mapping', 'filter']);
-    // foo.foo_availability.plugin.[%parent.foo_type]
-    $yaml_tester->assertHasProperty(['test_module.kitty_cat.*', 'mapping', 'filter_config']);
+    $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'mapping', 'filter', 'type'], 'text');
+    $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'mapping', 'filter_config', 'type'], 'filter_settings.[%parent.filter]');
+    $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'mapping', 'image_effect', 'type'], 'text');
+    $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'mapping', 'image_effect_config', 'type'], 'image.effect.[%parent.image_effect]');
   }
 
   /**
