@@ -310,7 +310,7 @@ class ConfigEntityType extends EntityTypeBase {
             'description' => 'The plugin collection.',
           ],
           'function_docblock_lines' => [
-            'Encapsulates the creation of the TODO type plugin collection.',
+            "Encapsulates the creation of the {$plugin_type_data['label']} type plugin collection.",
           ],
           'body' => [
             "if (!£this->{$behaviour_plugin->plugin_collection_property_name->value}) {",
