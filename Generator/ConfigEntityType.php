@@ -67,12 +67,14 @@ class ConfigEntityType extends EntityTypeBase {
           ->setRequired(TRUE)
           ->setOptionSetDefinition(\DrupalCodeBuilder\Factory::getTask('ReportPluginData'))
           ->setOptionsSorting(OptionsSortOrder::Label),
-          // TODO options for plugin type!!
-          // TODO allow #N for plugin types we define.?
         'label' => PropertyDefinition::create('string')
-          ->setLabel('Label'),
-        // 'configurable' => PropertyDefinition::create('boolean')
-        //   ->setLabel('Configurable'),
+          ->setLabel('Plugin property label')
+          ->setRequired(TRUE)
+          ->setDefault(
+            DefaultDefinition::create()
+              ->setExpression("machineToLabel(get('..:plugin_type_id'))")
+              ->setDependencies('..:plugin_type_id')
+          ),
       ]);
     $definition->addPropertyAfter('interface_parents', $behaviour_plugins_property);
 
@@ -249,14 +251,17 @@ class ConfigEntityType extends EntityTypeBase {
       foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
         $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
 
+        // The plugin type ID may contain dots.
+        $plugin_type_machine_name = str_replace('.', '_', $behaviour_plugin->plugin_type_id->value);
+
         $this->component_data->entity_properties->add([
           [
-            'name' => $behaviour_plugin->plugin_type_id->value,
+            'name' => $plugin_type_machine_name,
             'label' => ucfirst($plugin_type_data['type_label']) . ' plugin',
             'type' => 'text',
           ],
           [
-            'name' => $behaviour_plugin->plugin_type_id->value . '_config',
+            'name' => $plugin_type_machine_name . '_config',
             'label' => ucfirst($plugin_type_data['type_label']) . ' plugin configuration',
             'type' => 'array',
           ],
@@ -282,8 +287,10 @@ class ConfigEntityType extends EntityTypeBase {
         $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
 
         $plugin_type_id = $behaviour_plugin->plugin_type_id->value;
-        $collection_property_name = $behaviour_plugin->plugin_type_id->value . 'PluginCollection';
-        $collection_method_name = 'get' . CaseString::snake($plugin_type_id)->pascal() . 'PluginCollection';
+        $plugin_type_machine_name = str_replace('.', '_', $behaviour_plugin->plugin_type_id->value);
+
+        $collection_property_name = $plugin_type_machine_name . 'PluginCollection';
+        $collection_method_name = 'get' . CaseString::snake($plugin_type_machine_name)->pascal() . 'PluginCollection';
 
         $collection_return[] = "  '{$plugin_type_id}_config' => £this->{$collection_method_name}(),";
 
