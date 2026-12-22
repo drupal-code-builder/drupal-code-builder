@@ -1162,11 +1162,8 @@ class PluginTypesCollector extends CollectorBase  {
    *   The array of data for the plugin type.
    */
   protected function addConfigSchemaPrefix(&$data) {
-    if (empty($data['configurable']) || $data['configurable'] == PluginConfigurable::NotConfigurable->value) {
-      // Only look at configurable plugins.
-      return;
-    }
-
+    // Look at all plugin types, even those that we didn't detect as configurable,
+    // as in some cases (views area, looking at you) the interface is not used.
     $service = \Drupal::service($data['service_id']);
     $plugin_definitions = $service->getDefinitions();
     $plugin_ids = array_keys($plugin_definitions);
