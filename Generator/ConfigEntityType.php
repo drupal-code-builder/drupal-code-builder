@@ -314,7 +314,7 @@ class ConfigEntityType extends EntityTypeBase {
             'description' => 'The plugin collection.',
           ],
           'function_docblock_lines' => [
-            "Encapsulates the creation of the {$plugin_type_data['label']} type plugin collection.",
+            "Encapsulates the creation of the {$plugin_type_data['type_label']} type plugin collection.",
           ],
           'body' => [
             "if (!£this->{$behaviour_plugin->plugin_collection_property_name->value}) {",
@@ -352,8 +352,9 @@ class ConfigEntityType extends EntityTypeBase {
       $plugin_type_data = $plugin_types_data[$plugin_type_id];
 
       // Change the schema type of the plugin configugration property.
+      $plugin_property_name = $behaviour_plugin->plugin_property_name->value;
       $config_schema_prefix = $plugin_type_data['config_schema_prefix'] ?? "{$module}.{$entity_config_key}.plugin.";
-      $schema_properties_yml[$plugin_type_id . '_config']['type'] = "{$config_schema_prefix}[%parent.{$plugin_type_id}]";
+      $schema_properties_yml[$plugin_property_name . '_config']['type'] = "{$config_schema_prefix}[%parent.{$plugin_property_name}]";
     }
 
     $components["config/schema/%module.schema.yml"] = [
