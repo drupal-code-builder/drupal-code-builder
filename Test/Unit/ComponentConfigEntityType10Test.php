@@ -209,7 +209,7 @@ class ComponentConfigEntityType10Test extends TestBase {
   }
 
   /**
-   * Test creating a config entity type.
+   * Test creating a config entity type with plugins.
    */
   public function testConfigEntityTypeWithPlugins() {
     $module_data = [
@@ -225,6 +225,11 @@ class ComponentConfigEntityType10Test extends TestBase {
             0 => [
               'plugin_type_id' => 'filter',
               'label' => 'Alpha',
+            ],
+            // Plugin type with a dot in the ID.
+            1 => [
+              'plugin_type_id' => 'image.effect',
+              'label' => 'Image',
             ],
           ],
         ],
