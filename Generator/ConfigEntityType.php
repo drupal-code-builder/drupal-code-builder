@@ -75,6 +75,7 @@ class ConfigEntityType extends EntityTypeBase {
               ->setExpression("machineToLabel(get('..:plugin_type_id'))")
               ->setDependencies('..:plugin_type_id')
           ),
+          'plugin_type_property_name' => // todo default here.
       ]);
     $definition->addPropertyAfter('interface_parents', $behaviour_plugins_property);
 
