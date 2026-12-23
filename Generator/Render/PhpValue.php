@@ -51,13 +51,28 @@ class PhpValue extends PhpRenderer {
   /**
    * Renders the value with linebreaks.
    *
+   * @param string $first_line_prefix
+   *   A prefix to add to the first (or only) line, such as a property
+   *   assignment.
+   * @param string $last_line_suffix
+   *   A suffix to add to the last (or only) line, such as a semicolon.
+   *
    * @return array
    *   An array of lines.
    */
-  public function renderMultiline(): array {
+  public function renderMultiline(string $first_line_prefix = '', string $last_line_suffix = ''): array {
     $this->inline = FALSE;
 
-    return $this->render($this->value, 0);
+    $lines = $this->renderLevel($this->value, 0);
+
+    if ($first_line_prefix) {
+      $lines[0] = $first_line_prefix . $lines[0];
+    }
+    if ($last_line_suffix) {
+      $lines[array_key_last($lines)] .= $last_line_suffix;
+    }
+
+    return $lines;
   }
 
   /**
@@ -73,7 +88,7 @@ class PhpValue extends PhpRenderer {
       throw new \InvalidArgumentException('Nested does not apply to inline rendering.');
     }
 
-    return $this->render($this->value, 0);
+    return $this->renderLevel($this->value, 0);
   }
 
   /**
@@ -85,7 +100,7 @@ class PhpValue extends PhpRenderer {
    *   Either a single string or an array of strings, depending on whether
    *   rendering is done inline or not.
    */
-  protected function render(mixed $value, int $level): mixed {
+  protected function renderLevel(mixed $value, int $level): mixed {
     if (is_scalar($value) || is_null($value)) {
       // WTF NULL is not scalar.
       $render = $this->renderScalar($value);
@@ -145,7 +160,7 @@ class PhpValue extends PhpRenderer {
       }
 
       // Render the value.
-      $piece .= $this->render($item_value, $level + 1);
+      $piece .= $this->renderLevel($item_value, $level + 1);
 
       $pieces[] = $piece;
     }
@@ -183,7 +198,7 @@ class PhpValue extends PhpRenderer {
         $value_render = $item_value->render($this->inline, $level + 1);
       }
       else {
-        $value_render = $this->render($item_value, $level + 1);
+        $value_render = $this->renderLevel($item_value, $level + 1);
       }
 
       if (is_string($value_render)) {

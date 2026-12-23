@@ -7,6 +7,7 @@ use MutableTypedData\Definition\PropertyListInterface;
 use DrupalCodeBuilder\Definition\PropertyDefinition;
 use DrupalCodeBuilder\Generator\Render\DocBlock;
 use DrupalCodeBuilder\Generator\Render\PhpAttributes;
+use DrupalCodeBuilder\Generator\Render\PhpValue;
 use MutableTypedData\Definition\DefaultDefinition;
 use MutableTypedData\Data\DataItem;
 
@@ -559,7 +560,13 @@ class PHPClassFile extends PHPFile {
    */
   protected function createPropertyBlock($property_name, $type, $options) {
     $options += [
-      'default' => NULL,
+      // Vary the default default according to the type.
+      'default' => match ($type) {
+        'string' => '',
+        'bool' => FALSE,
+        'int' => 0,
+        default => NULL,
+      },
       'prefixes' => ['protected'],
       'break_array_value' => FALSE,
     ];
@@ -580,6 +587,8 @@ class PHPClassFile extends PHPFile {
       }
     }
 
+    $property_code = $docblock->render();
+
     $declaration_lines = [];
     $declaration_first_line = '';
 
@@ -593,61 +602,28 @@ class PHPClassFile extends PHPFile {
     if (array_key_exists('default', $options)) {
       $declaration_first_line .= ' = ';
 
-      if (is_array($options['default'])) {
-        if ($options['break_array_value']) {
-          $declaration_first_line .= '[';
-          $declaration_lines[] = $declaration_first_line;
+      $value_renderer = PhpValue::create($options['default']);
 
-          // TODO: we assume that numeric keys should not be output, but it's
-          // possible for numeric keys to be out of order or interspersed and
-          // therefore need to be output.
+      if ($options['break_array_value']) {
+        $declaration_lines = $value_renderer->renderMultiline(
+          first_line_prefix: $declaration_first_line,
+          last_line_suffix: ';',
+        );
 
-          foreach ($options['default'] as $default_value_array_item_key => $default_value_array_item) {
-            // TODO: assuming these are all strings for now!
-            if (is_numeric($default_value_array_item_key)) {
-              $declaration_lines[] = '  ' . "'{$default_value_array_item}',";
-            }
-            else {
-              $declaration_lines[] = '  ' . "'{$default_value_array_item_key}' => '{$default_value_array_item}',";
-            }
-          }
-
-          $declaration_lines[] = '];';
-        }
-        else {
-          $declaration_first_line .= '[' . implode(', ', array_map(function ($value) {
-            return "'$value'";
-          }, $options['default'])) . ']';
-
-          $declaration_first_line .= ';';
-          $declaration_lines[] = $declaration_first_line;
-        }
-      }
-      elseif (is_bool($options['default'])) {
-        $declaration_first_line .= strtoupper((string) $options['default']);
-
-        $declaration_first_line .= ';';
-        $declaration_lines[] = $declaration_first_line;
-      }
-      elseif (is_numeric($options['default'])) {
-        $declaration_first_line .= $options['default'];
-
-        $declaration_first_line .= ';';
-        $declaration_lines[] = $declaration_first_line;
+        $property_code = array_merge(
+          $property_code,
+          $declaration_lines
+        );
       }
       else {
-        $declaration_first_line .= "'{$options['default']}'";
-
-        $declaration_first_line .= ';';
-        $declaration_lines[] = $declaration_first_line;
+        $declaration_first_line .= $value_renderer->renderInline() . ';';
+        $property_code[] = $declaration_first_line;
       }
     }
-
-
-    $property_code = array_merge(
-      $docblock->render(),
-      $declaration_lines
-    );
+    else {
+      $declaration_first_line .= ';';
+      $property_code[] = $declaration_first_line;
+    }
 
     return $property_code;
   }
