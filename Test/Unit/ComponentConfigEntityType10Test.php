@@ -209,6 +209,76 @@ class ComponentConfigEntityType10Test extends TestBase {
   }
 
   /**
+   * Test creating a config entity type with plugins.
+   */
+  public function testConfigEntityTypeWithPlugins() {
+    $module_data = [
+      'base' => 'module',
+      'root_name' => 'test_module',
+      'readable_name' => 'Test module',
+      'config_entity_types' => [
+        0 => [
+          // Use an ID string with an underscore to test class names and labels
+          // correctly have it removed.
+          'entity_type_id' => 'kitty_cat',
+          'behaviour_plugins' => [
+            0 => [
+              'plugin_type_id' => 'filter',
+              'label' => 'Alpha',
+            ],
+            // Plugin type with a dot in the ID.
+            1 => [
+              'plugin_type_id' => 'image.effect',
+              'label' => 'Image',
+            ],
+          ],
+        ],
+      ],
+      'readme' => FALSE,
+    ];
+
+    $files = $this->generateModuleFiles($module_data);
+    $entity_class_file = $files['src/Entity/KittyCat.php'];
+
+    $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $entity_class_file);
+    $php_tester->assertDrupalCodingStandards();
+    $php_tester->assertHasClass('Drupal\test_module\Entity\KittyCat');
+    $php_tester->assertClassHasParent('Drupal\Core\Config\Entity\ConfigEntityBase');
+    $php_tester->assertClassHasInterfaces(['Drupal\test_module\Entity\KittyCatInterface']);
+    $php_tester->assertClassHasProtectedProperty('filter', 'string', '');
+    $php_tester->assertClassHasProtectedProperty('filter_config', 'array', []);
+    $php_tester->assertClassHasProtectedProperty('filterPluginCollection', 'Drupal\Component\Plugin\DefaultSingleLazyPluginCollection', NULL);
+    $php_tester->assertClassHasProtectedProperty('image_effect', 'string', '');
+    $php_tester->assertClassHasProtectedProperty('image_effect_config', 'array', []);
+    $php_tester->assertClassHasProtectedProperty('imageEffectPluginCollection', 'Drupal\Component\Plugin\DefaultSingleLazyPluginCollection', NULL);
+    $php_tester->assertHasMethod('getPluginCollections');
+    $php_tester->assertHasMethod('getFilterPluginCollection');
+    $php_tester->assertHasMethod('getImageEffectPluginCollection');
+
+    $entity_interface_file = $files['src/Entity/KittyCatInterface.php'];
+    $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $entity_interface_file);
+    $php_tester->assertDrupalCodingStandards();
+    $php_tester->assertHasInterface('Drupal\test_module\Entity\KittyCatInterface');
+    $php_tester->assertInterfaceHasParents([
+      'Drupal\Core\Config\Entity\ConfigEntityInterface',
+      'Drupal\Core\Entity\EntityWithPluginCollectionInterface',
+    ]);
+
+    $schema_file = $files['config/schema/test_module.schema.yml'];
+    $yaml_tester = new YamlTester($schema_file);
+    $yaml_tester->assertHasProperty('test_module.kitty_cat.*');
+    $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'type'], 'config_entity');
+    $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'label'], 'Kitty Cat');
+
+    $yaml_tester->assertHasProperty(['test_module.kitty_cat.*', 'mapping', 'id']);
+    $yaml_tester->assertHasProperty(['test_module.kitty_cat.*', 'mapping', 'label']);
+    $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'mapping', 'filter', 'type'], 'text');
+    $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'mapping', 'filter_config', 'type'], 'filter_settings.[%parent.filter]');
+    $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'mapping', 'image_effect', 'type'], 'text');
+    $yaml_tester->assertPropertyHasValue(['test_module.kitty_cat.*', 'mapping', 'image_effect_config', 'type'], 'image.effect.[%parent.image_effect]');
+  }
+
+  /**
    * Test the formatting of the schema for multiple entity types.
    */
   public function testConfigEntityTypeSchemaFormatting() {

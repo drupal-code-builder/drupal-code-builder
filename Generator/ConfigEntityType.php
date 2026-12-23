@@ -2,6 +2,7 @@
 
 namespace DrupalCodeBuilder\Generator;
 
+use CaseConverter\CaseString;
 use MutableTypedData\Definition\PropertyListInterface;
 use DrupalCodeBuilder\Definition\PropertyDefinition;
 use MutableTypedData\Definition\DefaultDefinition;
@@ -55,10 +56,40 @@ class ConfigEntityType extends EntityTypeBase {
       ],
     ]);
 
+    $behaviour_plugins_property = PropertyDefinition::create('complex')
+      ->setName('behaviour_plugins')
+      ->setLabel('Behaviour plugins')
+      ->setDescription("Associating a plugin type with a config entity allows different entities to have different behaviours, based on plugins. For example, blocks and media types in Drupal core.")
+      ->setMultiple(TRUE)
+      ->setProperties([
+        'plugin_type_id' => PropertyDefinition::create('string')
+          ->setLabel('Plugin type ID')
+          ->setRequired(TRUE)
+          ->setOptionSetDefinition(\DrupalCodeBuilder\Factory::getTask('ReportPluginData'))
+          ->setOptionsSorting(OptionsSortOrder::Label),
+        'label' => PropertyDefinition::create('string')
+          ->setLabel('Plugin property label')
+          ->setRequired(TRUE)
+          ->setDefault(
+            DefaultDefinition::create()
+              ->setExpression("machineToLabel(get('..:plugin_type_id'))")
+              ->setDependencies('..:plugin_type_id')
+          ),
+          // Make a property name from the plugin type ID, as it may contain
+          // dots.
+          'plugin_property_name' => PropertyDefinition::create('string')
+            ->setInternal(TRUE)
+            ->setCallableDefault(fn ($component_data) => str_replace('.', '_', $component_data->getParent()->plugin_type_id->value)),
+          'plugin_collection_property_name' => PropertyDefinition::create('string')
+            ->setInternal(TRUE)
+            ->setCallableDefault(fn ($component_data) => CaseString::snake($component_data->getParent()->plugin_property_name->value)->camel() . 'PluginCollection'),
+      ]);
+    $definition->addPropertyAfter('interface_parents', $behaviour_plugins_property);
+
     $config_schema_property = PropertyDefinition::create('complex')
       ->setName('entity_properties')
       ->setLabel('Entity properties')
-      ->setDescription("The config properties that are stored for each entity of this type. An ID and label property are provided automatically.")
+      ->setDescription("The config properties that are stored for each entity of this type. Properties are provided automatically for the plugin ID and label, and for behaviour plugins if any are configured.")
       ->setMultiple(TRUE)
       ->setProperties([
         'name' => PropertyDefinition::create('string')
@@ -79,7 +110,7 @@ class ConfigEntityType extends EntityTypeBase {
           ->setOptionSetDefinition(\DrupalCodeBuilder\Factory::getTask('ReportDataTypes'))
           ->setOptionsSorting(OptionsSortOrder::Label),
       ]);
-    $definition->addPropertyAfter('interface_parents', $config_schema_property);
+    $definition->addPropertyAfter('behaviour_plugins', $config_schema_property);
 
     $definition->getProperty('parent_class_name')
       ->setDefault(
@@ -129,6 +160,8 @@ class ConfigEntityType extends EntityTypeBase {
     $components = parent::requiredComponents();
 
     // Filthy hack.
+    // Add entity properties for the plugin ID and label. We'll add more
+    // properties once the form elements are made.
     $label = $this->component_data->entity_properties->insertBefore(0);
     $label->set([
       'name' => 'label',
@@ -194,6 +227,8 @@ class ConfigEntityType extends EntityTypeBase {
       ];
 
       // Add a form element for each custom entity property.
+      // This is done before plugin properties are added, as those don't get
+      // elements.
       foreach ($this->component_data->entity_properties as $schema_item) {
         $property_name = $schema_item->name->value;
 
@@ -216,6 +251,96 @@ class ConfigEntityType extends EntityTypeBase {
       }
     }
 
+    if (!$this->component_data->behaviour_plugins->isEmpty()) {
+      // Add the plugin collection interface, if not set explicitly.
+      if (!in_array(
+        '\Drupal\Core\Entity\EntityWithPluginCollectionInterface',
+        $components["entity_type_{$this->component_data->entity_type_id->value}_interface"]['parent_interface_names']
+      )) {
+        $components["entity_type_{$this->component_data->entity_type_id->value}_interface"]['parent_interface_names'][] = '\Drupal\Core\Entity\EntityWithPluginCollectionInterface';
+      }
+
+      $task_report_plugins = \DrupalCodeBuilder\Factory::getTask('ReportPluginData');
+      $plugin_types_data = $task_report_plugins->listPluginData();
+
+      // Add entity properties for plugins. This needs to be done after the form
+      // elements are made, as the form elements for plugins are different.
+      foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
+        $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
+
+        $this->component_data->entity_properties->add([
+          [
+            'name' => $behaviour_plugin->plugin_property_name->value,
+            'label' => ucfirst($plugin_type_data['type_label']) . ' plugin',
+            'type' => 'text',
+          ],
+          [
+            'name' => $behaviour_plugin->plugin_property_name->value . '_config',
+            'label' => ucfirst($plugin_type_data['type_label']) . ' plugin configuration',
+            'type' => 'array',
+          ],
+        ]);
+        // The class property for the plugin collection isn't added here, because
+        // it's not an *entity* property (and so is not in the config export, or
+        // the config schema).
+      }
+
+      $collection_return = [];
+
+      $components['get_collections'] = [
+        'component_type' => 'PHPFunction',
+        'function_name' => 'getPluginCollections',
+        'containing_component' => '%requester',
+        'prefixes' => ['public'],
+        'parameters' => [],
+        'docblock_inherit' => TRUE,
+        // The body is set later once it is built up.
+      ];
+
+      foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
+        $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
+
+        $plugin_type_id = $behaviour_plugin->plugin_type_id->value;
+        $plugin_type_machine_name = str_replace('.', '_', $behaviour_plugin->plugin_type_id->value);
+
+        $collection_method_name = 'get' . CaseString::camel($behaviour_plugin->plugin_collection_property_name->value)->pascal();
+
+        $collection_return[] = "  '{$behaviour_plugin->plugin_property_name->value}_config' => £this->{$collection_method_name}(),";
+
+        $components['get_collection_' . $plugin_type_id] = [
+          'component_type' => 'PHPFunction',
+          'function_name' => $collection_method_name,
+          'containing_component' => '%requester',
+          'prefixes' => ['protected'],
+          'parameters' => [],
+          'return' => [
+            'return_type' => '\Drupal\Component\Plugin\DefaultSingleLazyPluginCollection',
+            'description' => 'The plugin collection.',
+          ],
+          'function_docblock_lines' => [
+            "Encapsulates the creation of the {$plugin_type_data['type_label']} type plugin collection.",
+          ],
+          'body' => [
+            "if (!£this->{$behaviour_plugin->plugin_collection_property_name->value}) {",
+            "  £this->{$behaviour_plugin->plugin_collection_property_name->value} = new \Drupal\Component\Plugin\DefaultSingleLazyPluginCollection(",
+            "    \Drupal::service('{$plugin_type_data['service_id']}'),",
+            "    £this->{$behaviour_plugin->plugin_property_name->value},",
+            "    £this->{$behaviour_plugin->plugin_property_name->value}_config,",
+            "  );",
+            "}",
+            "return £this->{$behaviour_plugin->plugin_collection_property_name->value};",
+          ],
+        ];
+      }
+
+      // Add the body to the getPluginCollections() method.
+      $components['get_collections']['body'] = [
+        'return [',
+        ...$collection_return,
+        '];',
+      ];
+    }
+
     $entity_config_key = $this->component_data->entity_type_id->value;
     $module = $this->component_data->root_component_name->value;
 
@@ -225,6 +350,15 @@ class ConfigEntityType extends EntityTypeBase {
         'type' => $schema_item->type->value,
         'label' => $schema_item->label->value,
       ];
+    }
+    foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
+      $plugin_type_id = $behaviour_plugin->plugin_type_id->value;
+      $plugin_type_data = $plugin_types_data[$plugin_type_id];
+
+      // Change the schema type of the plugin configugration property.
+      $plugin_property_name = $behaviour_plugin->plugin_property_name->value;
+      $config_schema_prefix = $plugin_type_data['config_schema_prefix'] ?? "{$module}.{$entity_config_key}.plugin.";
+      $schema_properties_yml[$plugin_property_name . '_config']['type'] = "{$config_schema_prefix}[%parent.{$plugin_property_name}]";
     }
 
     $components["config/schema/%module.schema.yml"] = [
@@ -296,10 +430,17 @@ class ConfigEntityType extends EntityTypeBase {
         case 'label':
         case 'text':
           $php_type = 'string';
+          $default = '';
+          break;
+
+        case 'array':
+          $php_type = 'array';
+          $default = [];
           break;
 
         default:
           $php_type = $schema_item->type->value;
+          $default = NULL;
       }
 
       $this->properties[] = $this->createPropertyBlock(
@@ -307,8 +448,23 @@ class ConfigEntityType extends EntityTypeBase {
         $php_type,
         [
           'docblock_first_line' => $schema_item->label->value . '.',
+          'default' => $default,
         ]
-        // TODO: default value?
+      );
+    }
+
+    // Create properties for plugin collections.
+    $task_report_plugins = \DrupalCodeBuilder\Factory::getTask('ReportPluginData');
+    $plugin_types_data = $task_report_plugins->listPluginData();
+    foreach ($this->component_data->behaviour_plugins as $behaviour_plugin) {
+      $plugin_type_data = $plugin_types_data[$behaviour_plugin->plugin_type_id->value];
+
+      $this->properties[] = $this->createPropertyBlock(
+        $behaviour_plugin->plugin_collection_property_name->value,
+        '\Drupal\Component\Plugin\DefaultSingleLazyPluginCollection',
+        [
+          'docblock_first_line' => "The plugin collection that holds the {$plugin_type_data['type_label']} plugin for this entity.",
+        ],
       );
     }
   }
@@ -332,6 +488,7 @@ class ConfigEntityType extends EntityTypeBase {
     $annotation_data['config_prefix'] = $this->component_data->entity_type_id->value;
 
     $config_export_values = [];
+    // Add a config export item for each entity property.
     foreach ($this->component_data->entity_properties as $schema_item) {
       $config_export_values[] = $schema_item->name->value;
     }
