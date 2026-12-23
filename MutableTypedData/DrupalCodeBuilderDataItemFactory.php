@@ -13,6 +13,7 @@ use DrupalCodeBuilder\MutableTypedData\Data\MergeableStringData;
 use DrupalCodeBuilder\MutableTypedData\Validator\ClassName;
 use DrupalCodeBuilder\MutableTypedData\Validator\FormReference;
 use DrupalCodeBuilder\MutableTypedData\Validator\MachineName;
+use DrupalCodeBuilder\MutableTypedData\Validator\MachineNameWithDots;
 use DrupalCodeBuilder\MutableTypedData\Validator\Path;
 use DrupalCodeBuilder\MutableTypedData\Validator\PluginExists;
 use DrupalCodeBuilder\MutableTypedData\Validator\PluginName;
@@ -68,6 +69,7 @@ class DrupalCodeBuilderDataItemFactory extends DataItemFactory {
   static protected $validators = [
     'class_name' => ClassName::class,
     'machine_name' => MachineName::class,
+    'machine_name_dots' => MachineNameWithDots::class,
     'plugin_name' => PluginName::class,
     'plugin_exists' => PluginExists::class,
     'form_ref' => FormReference::class,
