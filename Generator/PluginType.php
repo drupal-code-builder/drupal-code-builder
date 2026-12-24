@@ -50,7 +50,6 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ),
     ];
 
-
     $definition
       ->setProperties([
         'discovery_type' => PropertyDefinition::create('string')
