@@ -24,6 +24,18 @@ class FrontEndFunctionsProvider implements ExpressionFunctionProviderInterface {
    */
   public function getHybridFunctions(): array {
     return [
+      //
+      'serviceToMachine' => [
+        'php' => function ($arguments, string $str) {
+          return str_replace('.', '_', $str);
+        },
+        'js' => <<<EOT
+        function(value) {
+            return value.replace('.', '_');
+          },
+        EOT,
+      ],
+
       // Converts a machine name in snake case to a label in title case.
       'machineToLabel' => [
         'php' => function ($arguments, $str) {
