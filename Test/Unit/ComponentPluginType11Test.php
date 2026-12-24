@@ -292,12 +292,15 @@ class ComponentPluginType11Test extends TestBase {
   public static function providerPluginTypeManagerName(): array {
     return [
       'plugin-type-equals-module' => [
+        // Module name.
         'cat_feeder',
+        // Plugin type name.
         'cat_feeder',
+        // Expected manager name.
         'plugin.manager.cat_feeder',
       ],
       'plugin-type-contains-dot' => [
-        'cat_feeder',
+        'cat',
         'cat.feeder',
         'plugin.manager.cat_feeder',
       ],
