@@ -651,9 +651,13 @@ class ComponentCollector {
       catch (\MutableTypedData\Exception\InvalidAccessException $e) {
         dump("Unable to evaluate expression '$expression'.");
         dump($requesting_component->component_data->export());
-        throw new \MutableTypedData\Exception\InvalidAccessException(
-          "Unable to evaluate acquisition expression '$expression', got error: " . $e->getMessage()
-        );
+        throw new \MutableTypedData\Exception\InvalidAccessException(sprintf(
+          "Unable to evaluate acquisition expression '%s' for property '%s' of data item at address '%s', got error: %s",
+          $expression,
+          $property_name,
+          $component_data->getAddress(),
+          $e->getMessage(),
+        ));
       }
 
       $component_data->{$property_name}->set($acquired_value);
