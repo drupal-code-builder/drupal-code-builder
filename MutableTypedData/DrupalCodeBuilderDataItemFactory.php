@@ -69,7 +69,6 @@ class DrupalCodeBuilderDataItemFactory extends DataItemFactory {
   static protected $validators = [
     'class_name' => ClassName::class,
     'machine_name' => MachineName::class,
-    'machine_name_dots' => MachineNameWithDots::class,
     'plugin_name' => PluginName::class,
     'plugin_exists' => PluginExists::class,
     'form_ref' => FormReference::class,
