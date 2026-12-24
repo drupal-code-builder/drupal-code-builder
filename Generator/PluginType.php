@@ -37,7 +37,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ->setDescription("The human-readable label for plugins of this type. This is used in documentation text.")
         ->setRequired(TRUE)
         ->setDefault(DefaultDefinition::create()
-          ->setExpression("machineToLabel(get('..:plugin_type'))")
+          ->setExpression("machineToLabel(serviceToMachine(get('..:plugin_type')))")
           ->setDependencies('..:plugin_type')
         ),
       'plugin_subdirectory' => PropertyDefinition::create('string')
@@ -45,7 +45,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ->setDescription("The subdirectory within the Plugins directory for plugins of this type.")
         ->setRequired(TRUE)
         ->setDefault(DefaultDefinition::create()
-          ->setExpression("machineToClass(get('..:plugin_type'))")
+          ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
           ->setDependencies('..:plugin_type')
         ),
     ];
@@ -84,7 +84,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
               ->setLabel('Annotation class name')
               ->setRequired(TRUE)
               ->setDefault(DefaultDefinition::create()
-                ->setExpression("machineToClass(get('..:plugin_type'))")
+                ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
                 ->setDependencies('..:plugin_type')
               )
               ->setValidators('class_name'),
@@ -117,7 +117,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
               ->setLabel('Attribute class name')
               ->setRequired(TRUE)
               ->setDefault(DefaultDefinition::create()
-                ->setExpression("machineToClass(get('..:plugin_type'))")
+                ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
                 ->setDependencies('..:plugin_type')
               )
               ->setValidators('class_name'),
@@ -147,7 +147,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
               ->setDescription("The subdirectory within the Plugins directory for the interface and base class.")
               ->setRequired(TRUE)
               ->setDefault(DefaultDefinition::create()
-                ->setExpression("machineToClass(get('..:plugin_type'))")
+                ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
                 ->setDependencies('..:plugin_type')),
           ]),
       ]);
@@ -161,7 +161,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ->setDescription("The name of the hook used to alter the info for plugins of this type, without the 'hook_' prefix.")
         ->setRequired(TRUE)
         ->setDefault(DefaultDefinition::create()
-          ->setExpression("get('..:plugin_type') ~ '_info'")
+          ->setExpression("serviceToMachine(get('..:plugin_type')) ~ '_info'")
           ->setDependencies('..:plugin_type')
         )
         ->setValidators('machine_name'),
@@ -198,7 +198,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'plugin_plain_class_name' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setDefault(DefaultDefinition::create()
-          ->setExpression("machineToClass(get('..:plugin_type'))")
+          ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
           ->setDependencies('..:plugin_type')
         ),
       'plugin_manager_service_id' => PropertyDefinition::create('string')
