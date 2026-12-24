@@ -7,6 +7,9 @@ use MutableTypedData\Validator\ValidatorInterface;
 
 /**
  * Validates a service name.
+ *
+ * A service name is the same as a machine name, but may also contain internal
+ * periods.
  */
 class ServiceName implements ValidatorInterface {
 
@@ -26,7 +29,7 @@ class ServiceName implements ValidatorInterface {
    * {@inheritdoc}
    */
   public function message(DataItem $data): string {
-    return "The @label must be a service name containing only lowercase letters, numbers, underscores, and periods.";
+    return "The @label may only contain lower-case letters, underscores, and periods, and must begin with a letter.";
   }
 
 }
