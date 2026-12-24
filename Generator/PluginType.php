@@ -247,6 +247,8 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
 
           return $short_class_name;
         }),
+      // The full base class name is needed by the plugin manager for YAML
+      // plugins.
       'base_class' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
