@@ -263,7 +263,12 @@ class ComponentPluginType11Test extends TestBase {
    * Tests the plugin type manager service name.
    */
   #[DataProvider('providerPluginTypeManagerName')]
-  function testPluginTypeManagerName(string $module_name, string $plugin_type_name, string $expected_manager_name) {
+  function testPluginTypeManagerName(
+    string $module_name,
+    string $plugin_type_name,
+    string $expected_manager_name,
+    string $expected_attribute_name,
+  ) {
     $module_data = [
       'base' => 'module',
       'root_name' => $module_name,
@@ -286,6 +291,12 @@ class ComponentPluginType11Test extends TestBase {
     $yaml_tester = new YamlTester($services_file);
     $yaml_tester->assertHasProperty('services');
     $yaml_tester->assertHasProperty(['services', $expected_manager_name]);
+
+    // Annotation file.
+    $this->assertArrayHasKey("src/Attribute/{$expected_attribute_name}.php", $files);
+
+    // src/Plugin/CatFeeder/Cat.feederBase.php
+
     // src/Plugin/CatFeeder/CatFeederInterface.php
   }
 
@@ -298,11 +309,15 @@ class ComponentPluginType11Test extends TestBase {
         'cat_feeder',
         // Expected manager name.
         'plugin.manager.cat_feeder',
+        // Expected attribute name.
+        'CatFeeder',
+        // Expected base class.
       ],
       'plugin-type-contains-dot' => [
         'cat',
         'cat.feeder',
-        'plugin.manager.cat_feeder',
+        'plugin.manager.cat.feeder',
+        'CatFeeder',
       ],
     ];
   }
