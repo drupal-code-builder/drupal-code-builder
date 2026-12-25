@@ -294,6 +294,9 @@ class ComponentPluginType11Test extends TestBase {
     $yaml_tester->assertHasProperty('services');
     $yaml_tester->assertHasProperty(['services', $expected_manager_name]);
 
+    // Manager service file.
+    $this->assertArrayHasKey("src/{$expected_class_root}Manager.php", $files);
+
     // Annotation file.
     $this->assertArrayHasKey("src/Attribute/{$expected_attribute_name}.php", $files);
 
