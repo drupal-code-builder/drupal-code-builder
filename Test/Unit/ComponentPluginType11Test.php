@@ -729,10 +729,10 @@ class ComponentPluginType11Test extends TestBase {
 
     $yaml_tester = new YamlTester($services_file);
     $yaml_tester->assertHasProperty('services');
-    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module_alpha"]);
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_alpha", 'class'], 'Drupal\test_module\AlphaManager');
-    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module_beta"]);
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_beta", 'class'], 'Drupal\test_module\BetaManager');
+    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module.alpha"]);
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.alpha", 'class'], 'Drupal\test_module\AlphaManager');
+    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module.beta"]);
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.beta", 'class'], 'Drupal\test_module\BetaManager');
   }
 
   /**
