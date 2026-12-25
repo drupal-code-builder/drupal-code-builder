@@ -268,6 +268,8 @@ class ComponentPluginType11Test extends TestBase {
     string $plugin_type_name,
     string $expected_manager_name,
     string $expected_attribute_name,
+    string $expected_subdir,
+    string $expected_class_root,
   ) {
     $module_data = [
       'base' => 'module',
@@ -285,7 +287,7 @@ class ComponentPluginType11Test extends TestBase {
       'readme' => FALSE,
     ];
     $files = $this->generateModuleFiles($module_data);
-    dump($files);
+    // dump($files);
 
     $services_file = $files["{$module_name}.services.yml"];
     $yaml_tester = new YamlTester($services_file);
@@ -294,6 +296,10 @@ class ComponentPluginType11Test extends TestBase {
 
     // Annotation file.
     $this->assertArrayHasKey("src/Attribute/{$expected_attribute_name}.php", $files);
+
+    // Base class and interface.
+    $this->assertArrayHasKey("src/Plugin/{$expected_subdir}/{$expected_class_root}Base.php", $files);
+    $this->assertArrayHasKey("src/Plugin/{$expected_subdir}/{$expected_class_root}Interface.php", $files);
 
     // src/Plugin/CatFeeder/Cat.feederBase.php
 
@@ -309,14 +315,28 @@ class ComponentPluginType11Test extends TestBase {
         'cat_feeder',
         // Expected manager name.
         'plugin.manager.cat_feeder',
+        // TODO plugin type declaration name.
         // Expected attribute name.
         'CatFeeder',
-        // Expected base class.
+        // Expected subdir.
+        'CatFeeder',
+        // Expected class root.
+        'CatFeeder',
+      ],
+      'plugin-type-distinct' => [
+        'cat',
+        'feeder',
+        'plugin.manager.cat.feeder',
+        'Feeder',
+        'Feeder',
+        'Feeder',
       ],
       'plugin-type-contains-dot' => [
         'cat',
         'cat.feeder',
         'plugin.manager.cat.feeder',
+        'CatFeeder',
+        'CatFeeder',
         'CatFeeder',
       ],
     ];
