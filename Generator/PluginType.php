@@ -219,23 +219,28 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
           // The plugin subdirectory may be nested.
           return str_replace('/', '\\', $component_data->getParent()->plugin_subdirectory->value);
         }),
+      // The root of various class names.
+      'class_name_root' => PropertyDefinition::create('string')
+        ->setInternal(TRUE)
+        ->setCallableDefault(function ($component_data) {
+          $plugin_type = $component_data->getParent()->plugin_type->value;
+          return CaseString::snake(str_replace('.', '_', $plugin_type))->pascal();
+        }),
       'interface' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
-          $short_class_name = CaseString::snake($component_data->getParent()->plugin_type->value)->pascal();
-
           return '\\' . self::makeQualifiedClassName([
             'Drupal',
             $component_data->getParent()->root_component_name->value,
             'Plugin',
             $component_data->getParent()->plugin_relative_namespace->value,
-            $short_class_name . 'Interface',
+            $component_data->getParent()->class_name_root->value . 'Interface',
           ]);
         }),
       'base_class_short_name' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
-          $short_class_name = CaseString::snake($component_data->getParent()->plugin_type->value)->pascal();
+          $short_class_name = $component_data->getParent()->class_name_root->value;
 
           // Append 'Base' to the base class name for annotation and attribute
           // plugins, where the base class is actually a base class, but not for
