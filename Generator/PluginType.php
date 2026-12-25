@@ -209,7 +209,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
             'plugin.manager.'
             . static::softPrepend(
               $component_data->getParent()->root_component_name->value,
-              '_',
+              '.',
               $component_data->getParent()->plugin_type->value,
             );
         }),
