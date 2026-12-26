@@ -303,6 +303,11 @@ class ComponentPluginType11Test extends TestBase {
     $yaml_tester = new YamlTester($plugin_type_file);
     $yaml_tester->assertHasProperty($expected_type_name);
 
+    // Alter hook name.
+    $api_file = $files["{$module_name}.api.php"];
+    $expected_info_hook_name = 'hook_' . str_replace('.', '_', $expected_type_name) . '_info_alter';
+    $this->assertStringContainsString($expected_info_hook_name, $api_file);
+
     // Annotation file.
     $this->assertArrayHasKey("src/Attribute/{$expected_attribute_name}.php", $files);
 

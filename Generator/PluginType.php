@@ -629,9 +629,20 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'component_type' => 'API',
     ];
 
-     $components['alter_hook'] = [
+    // Prepend the module name here, because the info_alter_hook is public and
+    // UIs don't necessarily have the module name accessible. (WTF!)
+    $alter_hook =
+      'hook_' .
+      static::softPrepend(
+        $this->component_data->root_component_name->value,
+        '_',
+        $this->component_data->info_alter_hook->value
+      )
+      . '_alter';
+
+    $components['alter_hook'] = [
       'component_type' => 'PHPFunction',
-      'function_name' => "hook_{$this->component_data->info_alter_hook->value}_alter",
+      'function_name' => $alter_hook,
       'containing_component' => '%requester:api',
       'function_docblock_lines' => [
         "Perform alterations on {$this->component_data->plugin_label->value} definitions.",
