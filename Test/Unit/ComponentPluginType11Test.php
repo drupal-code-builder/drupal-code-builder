@@ -267,6 +267,7 @@ class ComponentPluginType11Test extends TestBase {
     string $module_name,
     string $plugin_type_name,
     string $expected_type_name,
+    string $expected_hook_name,
     string $expected_attribute_name,
     string $expected_subdir,
     string $expected_class_root,
@@ -305,8 +306,7 @@ class ComponentPluginType11Test extends TestBase {
 
     // Alter hook name.
     $api_file = $files["{$module_name}.api.php"];
-    $expected_info_hook_name = 'hook_' . str_replace('.', '_', $expected_type_name) . '_info_alter';
-    $this->assertStringContainsString($expected_info_hook_name, $api_file);
+    $this->assertStringContainsString("function {$expected_hook_name}(", $api_file);
 
     // Annotation file.
     $this->assertArrayHasKey("src/Attribute/{$expected_attribute_name}.php", $files);
@@ -324,9 +324,10 @@ class ComponentPluginType11Test extends TestBase {
         // Plugin type name.
         'cat_feeder',
         // Expected type name.
+        // This also forms the manager service name.
         'cat_feeder',
-        // Expected manager name.
-        // 'plugin.manager.cat_feeder',
+        // Expected hook name.
+        'hook_cat_feeder_info_alter',
         // Expected attribute name.
         'CatFeeder',
         // Expected subdir.
@@ -338,6 +339,7 @@ class ComponentPluginType11Test extends TestBase {
         'cat',
         'feeder',
         'cat.feeder',
+        'hook_cat_feeder_info_alter',
         'Feeder',
         'Feeder',
         'Feeder',
@@ -346,6 +348,7 @@ class ComponentPluginType11Test extends TestBase {
         'cat',
         'cat.feeder',
         'cat.feeder',
+        'hook_cat_feeder_info_alter',
         'CatFeeder',
         'CatFeeder',
         'CatFeeder',
