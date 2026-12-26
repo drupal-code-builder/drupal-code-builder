@@ -266,7 +266,7 @@ class ComponentPluginType11Test extends TestBase {
   function testPluginTypeManagerName(
     string $module_name,
     string $plugin_type_name,
-    string $expected_manager_name,
+    string $expected_type_name,
     string $expected_attribute_name,
     string $expected_subdir,
     string $expected_class_root,
@@ -287,15 +287,23 @@ class ComponentPluginType11Test extends TestBase {
       'readme' => FALSE,
     ];
     $files = $this->generateModuleFiles($module_data);
-    // dump($files);
+    dump($files);
+    // dump(array_keys($files));
 
     $services_file = $files["{$module_name}.services.yml"];
     $yaml_tester = new YamlTester($services_file);
     $yaml_tester->assertHasProperty('services');
-    $yaml_tester->assertHasProperty(['services', $expected_manager_name]);
+    $yaml_tester->assertHasProperty(['services', "plugin.manager.{$expected_type_name}"]);
 
     // Manager service file.
     $this->assertArrayHasKey("src/{$expected_class_root}Manager.php", $files);
+
+    // Plugin type definition.
+    $plugin_type_file = $files["{$module_name}.plugin_type.yml"];
+    $yaml_tester = new YamlTester($plugin_type_file);
+    // $yaml_tester->assertHasProperty($expected_type_name);
+
+    // TODO! cat.plugin_type.yml
 
     // Annotation file.
     $this->assertArrayHasKey("src/Attribute/{$expected_attribute_name}.php", $files);
@@ -316,9 +324,10 @@ class ComponentPluginType11Test extends TestBase {
         'cat_feeder',
         // Plugin type name.
         'cat_feeder',
+        // Expected type name.
+        'cat_feeder',
         // Expected manager name.
-        'plugin.manager.cat_feeder',
-        // TODO plugin type declaration name.
+        // 'plugin.manager.cat_feeder',
         // Expected attribute name.
         'CatFeeder',
         // Expected subdir.
@@ -329,7 +338,7 @@ class ComponentPluginType11Test extends TestBase {
       'plugin-type-distinct' => [
         'cat',
         'feeder',
-        'plugin.manager.cat.feeder',
+        'cat.feeder',
         'Feeder',
         'Feeder',
         'Feeder',
@@ -337,7 +346,7 @@ class ComponentPluginType11Test extends TestBase {
       'plugin-type-contains-dot' => [
         'cat',
         'cat.feeder',
-        'plugin.manager.cat.feeder',
+        'cat.feeder',
         'CatFeeder',
         'CatFeeder',
         'CatFeeder',
