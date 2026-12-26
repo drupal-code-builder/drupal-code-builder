@@ -45,6 +45,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ->setDescription("The subdirectory within the Plugins directory for plugins of this type.")
         ->setRequired(TRUE)
         ->setDefault(DefaultDefinition::create()
+          // ->setExpression("'%module' ~ machineToClass(serviceToMachine(get('..:plugin_type')))")
           ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
           ->setDependencies('..:plugin_type')
         ),
@@ -156,6 +157,16 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       ->setDescription("The subdirectory within the Plugins directory for the interface and base class.");
 
     $common_properties = [
+      'prefixed_plugin_type' => PropertyDefinition::create('string')
+        ->setInternal(TRUE)
+        ->setCallableDefault(function ($component_data) {
+          // Namespace the service name after the prefix.
+          return static::softPrepend(
+            $component_data->getParent()->root_component_name->value,
+            '.',
+            $component_data->getParent()->plugin_type->value,
+          );
+        }),
       'info_alter_hook' => PropertyDefinition::create('string')
         ->setLabel('Alter hook name')
         ->setDescription("The name of the hook used to alter the info for plugins of this type, without the 'hook_' prefix.")
@@ -204,14 +215,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'plugin_manager_service_id' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
-          // Namespace the service name after the prefix.
-          return
-            'plugin.manager.'
-            . static::softPrepend(
-              $component_data->getParent()->root_component_name->value,
-              '.',
-              $component_data->getParent()->plugin_type->value,
-            );
+          return 'plugin.manager.' . $component_data->getParent()->prefixed_plugin_type->value;
         }),
       'plugin_relative_namespace' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
