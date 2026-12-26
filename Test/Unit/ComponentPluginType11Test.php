@@ -303,18 +303,12 @@ class ComponentPluginType11Test extends TestBase {
     $yaml_tester = new YamlTester($plugin_type_file);
     $yaml_tester->assertHasProperty($expected_type_name);
 
-    // TODO! cat.plugin_type.yml
-
     // Annotation file.
     $this->assertArrayHasKey("src/Attribute/{$expected_attribute_name}.php", $files);
 
     // Base class and interface.
     $this->assertArrayHasKey("src/Plugin/{$expected_subdir}/{$expected_class_root}Base.php", $files);
     $this->assertArrayHasKey("src/Plugin/{$expected_subdir}/{$expected_class_root}Interface.php", $files);
-
-    // src/Plugin/CatFeeder/Cat.feederBase.php
-
-    // src/Plugin/CatFeeder/CatFeederInterface.php
   }
 
   public static function providerPluginTypeManagerName(): array {
