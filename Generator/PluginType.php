@@ -615,7 +615,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'component_type' => 'YMLFile',
       'filename' => '%module.plugin_type.yml',
       'yaml_data' => [
-        "{$module}.{$plugin_type}"=> [
+        $this->component_data->prefixed_plugin_type->value => [
           'label' => $this->component_data->plugin_label->value,
           'plugin_manager_service_id' => $this->component_data->plugin_manager_service_id->value,
           'plugin_definition_decorator_class' => 'Drupal\plugin\PluginDefinition\ArrayPluginDefinitionDecorator',

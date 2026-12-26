@@ -301,7 +301,7 @@ class ComponentPluginType11Test extends TestBase {
     // Plugin type definition.
     $plugin_type_file = $files["{$module_name}.plugin_type.yml"];
     $yaml_tester = new YamlTester($plugin_type_file);
-    // $yaml_tester->assertHasProperty($expected_type_name);
+    $yaml_tester->assertHasProperty($expected_type_name);
 
     // TODO! cat.plugin_type.yml
 
