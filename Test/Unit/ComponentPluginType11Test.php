@@ -288,8 +288,6 @@ class ComponentPluginType11Test extends TestBase {
       'readme' => FALSE,
     ];
     $files = $this->generateModuleFiles($module_data);
-    dump($files);
-    // dump(array_keys($files));
 
     $services_file = $files["{$module_name}.services.yml"];
     $yaml_tester = new YamlTester($services_file);
@@ -316,6 +314,9 @@ class ComponentPluginType11Test extends TestBase {
     $this->assertArrayHasKey("src/Plugin/{$expected_subdir}/{$expected_class_root}Interface.php", $files);
   }
 
+  /**
+   * Data provider for testPluginTypeManagerName().
+   */
   public static function providerPluginTypeManagerName(): array {
     return [
       'plugin-type-equals-module' => [
