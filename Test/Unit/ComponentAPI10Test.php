@@ -141,16 +141,16 @@ class ComponentAPI10Test extends TestBase {
 
     $php_tester->assertHasFunction('hook_analysed_hook');
     $php_tester->assertHasFunction('hook_analysed_hook_alter');
-    $php_tester->assertHasFunction('hook_cat_feeder_info_alter');
+    $php_tester->assertHasFunction('hook_test_module_cat_feeder_info_alter');
     $php_tester->assertHasFunction('hook_existing_hook');
 
     // Alter hooks have parameters by reference.
     $this->assertStringContainsString('function hook_analysed_hook_alter(&$purr, &$miaow)', $api_file);
-    $this->assertStringContainsString('function hook_cat_feeder_info_alter(array &$info)', $api_file);
+    $this->assertStringContainsString('function hook_test_module_cat_feeder_info_alter(array &$info)', $api_file);
 
     // Alter hooks have no @return tag.
     $php_tester->getFunctionTester('hook_analysed_hook_alter')->getDocBlockTester()->assertNoReturnType();
-    $php_tester->getFunctionTester('hook_cat_feeder_info_alter')->getDocBlockTester()->assertNoReturnType();
+    $php_tester->getFunctionTester('hook_test_module_cat_feeder_info_alter')->getDocBlockTester()->assertNoReturnType();
 
     // TODO: expand the docblock assertion for these.
     $this->assertStringContainsString("Hooks provided by the Test Module module.", $api_file, 'The API file contains the correct docblock header.');
