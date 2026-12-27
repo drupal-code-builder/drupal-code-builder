@@ -2,6 +2,7 @@
 
 namespace DrupalCodeBuilder\Test\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use DrupalCodeBuilder\Test\Unit\Parsing\PHPTester;
 use DrupalCodeBuilder\Test\Unit\Parsing\YamlTester;
@@ -93,10 +94,10 @@ class ComponentPluginType11Test extends TestBase {
 
     $yaml_tester = new YamlTester($services_file);
     $yaml_tester->assertHasProperty('services');
-    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module_cat_feeder"]);
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_cat_feeder", 'class'], 'Drupal\test_module\CatFeederManager');
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_cat_feeder", 'parent'], "default_plugin_manager");
-    $yaml_tester->assertNotHasProperty(['services', "plugin.manager.test_module_cat_feeder", 'arguments'], "The plugin manager service has no injected arguments.");
+    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module.cat_feeder"]);
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.cat_feeder", 'class'], 'Drupal\test_module\CatFeederManager');
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.cat_feeder", 'parent'], "default_plugin_manager");
+    $yaml_tester->assertNotHasProperty(['services', "plugin.manager.test_module.cat_feeder", 'arguments'], "The plugin manager service has no injected arguments.");
 
     // TODO: Move/copy more testing from testAnnotationPluginTypeBasic().
 
@@ -259,12 +260,37 @@ class ComponentPluginType11Test extends TestBase {
   }
 
   /**
-   * Tests the plugin type manager service name.
+   * Tests special cases for names.
+   *
+   * @param string $module_name
+   *   The input module name.
+   * @param string $plugin_type_name
+   *   The input plugin type name.
+   * @param string $expected_type_name
+   *   The expected plugin type name; also used to form the name of the plugin
+   *   type manager.
+   * @param string $expected_hook_name
+   *   The expected alter hook name.
+   * @param string $expected_attribute_name
+   *   The expected short attribute name.
+   * @param string $expected_subdir
+   *   The expected plugin subfolder.
+   * @param string $expected_class_root
+   *   The expected root name of the base and interface classes.
    */
-  function testPluginTypeManagerName() {
+  #[DataProvider('providerPluginTypeManagerName')]
+  function testPluginTypeManagerName(
+    string $module_name,
+    string $plugin_type_name,
+    string $expected_type_name,
+    string $expected_hook_name,
+    string $expected_attribute_name,
+    string $expected_subdir,
+    string $expected_class_root,
+  ) {
     $module_data = [
       'base' => 'module',
-      'root_name' => 'cat_feeder',
+      'root_name' => $module_name,
       'readable_name' => 'Test module',
       'short_description' => 'Test Module description',
       'hooks' => [
@@ -272,17 +298,79 @@ class ComponentPluginType11Test extends TestBase {
       'plugin_types' => [
         0 => [
           'discovery_type' => 'attribute',
-          'plugin_type' => 'cat_feeder',
+          'plugin_type' => $plugin_type_name,
         ]
       ],
       'readme' => FALSE,
     ];
     $files = $this->generateModuleFiles($module_data);
 
-    $services_file = $files["cat_feeder.services.yml"];
+    $services_file = $files["{$module_name}.services.yml"];
     $yaml_tester = new YamlTester($services_file);
     $yaml_tester->assertHasProperty('services');
-    $yaml_tester->assertHasProperty(['services', "plugin.manager.cat_feeder"]);
+    $yaml_tester->assertHasProperty(['services', "plugin.manager.{$expected_type_name}"]);
+
+    // Manager service file.
+    $this->assertArrayHasKey("src/{$expected_class_root}Manager.php", $files);
+
+    // Plugin type definition.
+    $plugin_type_file = $files["{$module_name}.plugin_type.yml"];
+    $yaml_tester = new YamlTester($plugin_type_file);
+    $yaml_tester->assertHasProperty($expected_type_name);
+
+    // Alter hook name.
+    $api_file = $files["{$module_name}.api.php"];
+    $this->assertStringContainsString("function {$expected_hook_name}(", $api_file);
+
+    // Annotation file.
+    $this->assertArrayHasKey("src/Attribute/{$expected_attribute_name}.php", $files);
+
+    // Base class and interface.
+    $this->assertArrayHasKey("src/Plugin/{$expected_subdir}/{$expected_class_root}Base.php", $files);
+    $this->assertArrayHasKey("src/Plugin/{$expected_subdir}/{$expected_class_root}Interface.php", $files);
+  }
+
+  /**
+   * Data provider for testPluginTypeManagerName().
+   */
+  public static function providerPluginTypeManagerName(): array {
+    return [
+      'plugin-type-equals-module' => [
+        // Module name.
+        'cat_feeder',
+        // Plugin type name.
+        'cat_feeder',
+        // Expected type name.
+        // This also forms the manager service name.
+        'cat_feeder',
+        // Expected hook name.
+        'hook_cat_feeder_info_alter',
+        // Expected attribute name.
+        'CatFeeder',
+        // Expected subdir.
+        'CatFeeder',
+        // Expected class root.
+        'CatFeeder',
+      ],
+      'plugin-type-distinct' => [
+        'cat',
+        'feeder',
+        'cat.feeder',
+        'hook_cat_feeder_info_alter',
+        'Feeder',
+        'Feeder',
+        'Feeder',
+      ],
+      'plugin-type-contains-dot' => [
+        'cat',
+        'cat.feeder',
+        'cat.feeder',
+        'hook_cat_feeder_info_alter',
+        'CatFeeder',
+        'CatFeeder',
+        'CatFeeder',
+      ],
+    ];
   }
 
   /**
@@ -366,10 +454,10 @@ class ComponentPluginType11Test extends TestBase {
 
     $yaml_tester = new YamlTester($services_file);
     $yaml_tester->assertHasProperty('services');
-    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module_cat_feeder"]);
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_cat_feeder", 'class'], 'Drupal\test_module\CatFeederManager');
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_cat_feeder", 'parent'], "default_plugin_manager");
-    $yaml_tester->assertNotHasProperty(['services', "plugin.manager.test_module_cat_feeder", 'arguments'], "The plugin manager service has no injected arguments.");
+    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module.cat_feeder"]);
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.cat_feeder", 'class'], 'Drupal\test_module\CatFeederManager');
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.cat_feeder", 'parent'], "default_plugin_manager");
+    $yaml_tester->assertNotHasProperty(['services', "plugin.manager.test_module.cat_feeder", 'arguments'], "The plugin manager service has no injected arguments.");
 
     // Check the plugin manager file.
     $plugin_manager_file = $files["src/CatFeederManager.php"];
@@ -450,9 +538,9 @@ class ComponentPluginType11Test extends TestBase {
 
     $yaml_tester = new YamlTester($services_file);
     $yaml_tester->assertHasProperty('services');
-    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module_cat_feeder"]);
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_cat_feeder", 'class'], 'Drupal\test_module\CatFeederManager');
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_cat_feeder", 'parent'], "default_plugin_manager");
+    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module.cat_feeder"]);
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.cat_feeder", 'class'], 'Drupal\test_module\CatFeederManager');
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.cat_feeder", 'parent'], "default_plugin_manager");
 
     // Check the api.php file.
     $api_file = $files["$module_name.api.php"];
@@ -467,10 +555,10 @@ class ComponentPluginType11Test extends TestBase {
     $this->assertStringContainsString("@addtogroup hooks", $api_file, 'The API file contains the addtogroup docblock tag.');
     $this->assertStringContainsString('@} End of "addtogroup hooks".', $api_file, 'The API file contains the closing addtogroup docblock tag.');
 
-    $php_tester->assertHasFunction('hook_cat_feeder_info_alter');
+    $php_tester->assertHasFunction('hook_test_module_cat_feeder_info_alter');
     // Check the $info is by reference.
     $this->assertStringContainsString('@param array &$info', $api_file);
-    $this->assertStringContainsString('function hook_cat_feeder_info_alter(array &$info)', $api_file);
+    $this->assertStringContainsString('function hook_test_module_cat_feeder_info_alter(array &$info)', $api_file);
 
     // Check the plugin type file.
     $plugin_type_file = $files['test_module.plugin_type.yml'];
@@ -478,7 +566,7 @@ class ComponentPluginType11Test extends TestBase {
     $yaml_tester = new YamlTester($plugin_type_file);
     $yaml_tester->assertHasProperty('test_module.cat_feeder');
     $yaml_tester->assertPropertyHasValue(['test_module.cat_feeder', 'label'], 'Cat Feeder');
-    $yaml_tester->assertPropertyHasValue(['test_module.cat_feeder', 'plugin_manager_service_id'], 'plugin.manager.test_module_cat_feeder');
+    $yaml_tester->assertPropertyHasValue(['test_module.cat_feeder', 'plugin_manager_service_id'], 'plugin.manager.test_module.cat_feeder');
     $yaml_tester->assertPropertyHasValue(['test_module.cat_feeder', 'plugin_definition_decorator_class'], 'Drupal\plugin\PluginDefinition\ArrayPluginDefinitionDecorator');
   }
 
@@ -568,11 +656,11 @@ class ComponentPluginType11Test extends TestBase {
 
     $yaml_tester = new YamlTester($services_file);
     $yaml_tester->assertHasProperty('services');
-    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module_cat_feeder"]);
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_cat_feeder", 'class'], 'Drupal\test_module\CatFeederManager');
-    $yaml_tester->assertNotHasProperty(['services', "plugin.manager.test_module_cat_feeder", 'parent']);
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_cat_feeder", 'arguments', 0], '@cache.discovery');
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_cat_feeder", 'arguments', 1], '@module_handler');
+    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module.cat_feeder"]);
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.cat_feeder", 'class'], 'Drupal\test_module\CatFeederManager');
+    $yaml_tester->assertNotHasProperty(['services', "plugin.manager.test_module.cat_feeder", 'parent']);
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.cat_feeder", 'arguments', 0], '@cache.discovery');
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.cat_feeder", 'arguments', 1], '@module_handler');
 
     // Check the plugin manager file.
     $plugin_manager_file = $files["src/CatFeederManager.php"];
@@ -665,17 +753,17 @@ class ComponentPluginType11Test extends TestBase {
     $api_tester->assertDrupalCodingStandards([
       'Drupal.Commenting.FunctionComment.MissingReturnType',
     ]);
-    $api_tester->assertHasFunction('hook_alpha_info_alter');
-    $api_tester->assertHasFunction('hook_beta_info_alter');
+    $api_tester->assertHasFunction('hook_test_module_alpha_info_alter');
+    $api_tester->assertHasFunction('hook_test_module_beta_info_alter');
 
     $services_file = $files["test_module.services.yml"];
 
     $yaml_tester = new YamlTester($services_file);
     $yaml_tester->assertHasProperty('services');
-    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module_alpha"]);
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_alpha", 'class'], 'Drupal\test_module\AlphaManager');
-    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module_beta"]);
-    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module_beta", 'class'], 'Drupal\test_module\BetaManager');
+    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module.alpha"]);
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.alpha", 'class'], 'Drupal\test_module\AlphaManager');
+    $yaml_tester->assertHasProperty(['services', "plugin.manager.test_module.beta"]);
+    $yaml_tester->assertPropertyHasValue(['services', "plugin.manager.test_module.beta", 'class'], 'Drupal\test_module\BetaManager');
   }
 
   /**

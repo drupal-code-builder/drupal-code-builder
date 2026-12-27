@@ -31,13 +31,13 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ->setLabel('Plugin type ID')
         ->setDescription("The identifier of the plugin type. This is used to form the name of the manager service by prepending 'plugin.manager.'.")
         ->setRequired(TRUE)
-        ->setValidators('machine_name'),
+        ->setValidators('service_name'),
       'plugin_label' => PropertyDefinition::create('string')
         ->setLabel('Plugin type label')
         ->setDescription("The human-readable label for plugins of this type. This is used in documentation text.")
         ->setRequired(TRUE)
         ->setDefault(DefaultDefinition::create()
-          ->setExpression("machineToLabel(get('..:plugin_type'))")
+          ->setExpression("machineToLabel(serviceToMachine(get('..:plugin_type')))")
           ->setDependencies('..:plugin_type')
         ),
       'plugin_subdirectory' => PropertyDefinition::create('string')
@@ -45,7 +45,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ->setDescription("The subdirectory within the Plugins directory for plugins of this type.")
         ->setRequired(TRUE)
         ->setDefault(DefaultDefinition::create()
-          ->setExpression("machineToClass(get('..:plugin_type'))")
+          ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
           ->setDependencies('..:plugin_type')
         ),
     ];
@@ -84,7 +84,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
               ->setLabel('Annotation class name')
               ->setRequired(TRUE)
               ->setDefault(DefaultDefinition::create()
-                ->setExpression("machineToClass(get('..:plugin_type'))")
+                ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
                 ->setDependencies('..:plugin_type')
               )
               ->setValidators('class_name'),
@@ -117,7 +117,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
               ->setLabel('Attribute class name')
               ->setRequired(TRUE)
               ->setDefault(DefaultDefinition::create()
-                ->setExpression("machineToClass(get('..:plugin_type'))")
+                ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
                 ->setDependencies('..:plugin_type')
               )
               ->setValidators('class_name'),
@@ -149,12 +149,22 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       ->setDescription("The subdirectory within the Plugins directory for the interface and base class.");
 
     $common_properties = [
+      'prefixed_plugin_type' => PropertyDefinition::create('string')
+        ->setInternal(TRUE)
+        ->setCallableDefault(function ($component_data) {
+          // Namespace the service name after the prefix.
+          return static::softPrepend(
+            $component_data->getParent()->root_component_name->value,
+            '.',
+            $component_data->getParent()->plugin_type->value,
+          );
+        }),
       'info_alter_hook' => PropertyDefinition::create('string')
         ->setLabel('Alter hook name')
         ->setDescription("The name of the hook used to alter the info for plugins of this type, without the 'hook_' prefix.")
         ->setRequired(TRUE)
         ->setDefault(DefaultDefinition::create()
-          ->setExpression("get('..:plugin_type') ~ '_info'")
+          ->setExpression("serviceToMachine(get('..:plugin_type')) ~ '_info'")
           ->setDependencies('..:plugin_type')
         )
         ->setValidators('machine_name'),
@@ -191,20 +201,13 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'plugin_plain_class_name' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setDefault(DefaultDefinition::create()
-          ->setExpression("machineToClass(get('..:plugin_type'))")
+          ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
           ->setDependencies('..:plugin_type')
         ),
       'plugin_manager_service_id' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
-          // Namespace the service name after the prefix.
-          return
-            'plugin.manager.'
-            . static::softPrepend(
-              $component_data->getParent()->root_component_name->value,
-              '_',
-              $component_data->getParent()->plugin_type->value,
-            );
+          return 'plugin.manager.' . $component_data->getParent()->prefixed_plugin_type->value;
         }),
       'plugin_relative_namespace' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
@@ -212,23 +215,28 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
           // The plugin subdirectory may be nested.
           return str_replace('/', '\\', $component_data->getParent()->plugin_subdirectory->value);
         }),
+      // The root of various class names.
+      'class_name_root' => PropertyDefinition::create('string')
+        ->setInternal(TRUE)
+        ->setCallableDefault(function ($component_data) {
+          $plugin_type = $component_data->getParent()->plugin_type->value;
+          return CaseString::snake(str_replace('.', '_', $plugin_type))->pascal();
+        }),
       'interface' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
-          $short_class_name = CaseString::snake($component_data->getParent()->plugin_type->value)->pascal();
-
           return '\\' . self::makeQualifiedClassName([
             'Drupal',
             $component_data->getParent()->root_component_name->value,
             'Plugin',
             $component_data->getParent()->plugin_relative_namespace->value,
-            $short_class_name . 'Interface',
+            $component_data->getParent()->class_name_root->value . 'Interface',
           ]);
         }),
       'base_class_short_name' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
-          $short_class_name = CaseString::snake($component_data->getParent()->plugin_type->value)->pascal();
+          $short_class_name = $component_data->getParent()->class_name_root->value;
 
           // Append 'Base' to the base class name for annotation and attribute
           // plugins, where the base class is actually a base class, but not for
@@ -240,6 +248,8 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
 
           return $short_class_name;
         }),
+      // The full base class name is needed by the plugin manager for YAML
+      // plugins.
       'base_class' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
@@ -413,7 +423,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'use_data_definition' => TRUE,
       'service_name' => $this->component_data->plugin_manager_service_id->value,
       'service_name_prefix' => '',
-      'plain_class_name' => CaseString::snake($this->component_data->plugin_type->value)->pascal() . 'Manager',
+      'plain_class_name' => $this->component_data->class_name_root->value . 'Manager',
       'injected_services' => [],
       'docblock_first_line' => "Manages discovery and instantiation of {$this->component_data->plugin_label->value} plugins.",
     ];
@@ -597,7 +607,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'component_type' => 'YMLFile',
       'filename' => '%module.plugin_type.yml',
       'yaml_data' => [
-        "{$module}.{$plugin_type}"=> [
+        $this->component_data->prefixed_plugin_type->value => [
           'label' => $this->component_data->plugin_label->value,
           'plugin_manager_service_id' => $this->component_data->plugin_manager_service_id->value,
           'plugin_definition_decorator_class' => 'Drupal\plugin\PluginDefinition\ArrayPluginDefinitionDecorator',
@@ -611,9 +621,20 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'component_type' => 'API',
     ];
 
-     $components['alter_hook'] = [
+    // Prepend the module name here, because the info_alter_hook is public and
+    // UIs don't necessarily have the module name accessible. (WTF!)
+    $alter_hook =
+      'hook_' .
+      static::softPrepend(
+        $this->component_data->root_component_name->value,
+        '_',
+        $this->component_data->info_alter_hook->value
+      )
+      . '_alter';
+
+    $components['alter_hook'] = [
       'component_type' => 'PHPFunction',
-      'function_name' => "hook_{$this->component_data->info_alter_hook->value}_alter",
+      'function_name' => $alter_hook,
       'containing_component' => '%requester:api',
       'function_docblock_lines' => [
         "Perform alterations on {$this->component_data->plugin_label->value} definitions.",
