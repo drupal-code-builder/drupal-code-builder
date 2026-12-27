@@ -260,7 +260,23 @@ class ComponentPluginType11Test extends TestBase {
   }
 
   /**
-   * Tests the plugin type manager service name.
+   * Tests special cases for names.
+   *
+   * @param string $module_name
+   *   The input module name.
+   * @param string $plugin_type_name
+   *   The input plugin type name.
+   * @param string $expected_type_name
+   *   The expected plugin type name; also used to form the name of the plugin
+   *   type manager.
+   * @param string $expected_hook_name
+   *   The expected alter hook name.
+   * @param string $expected_attribute_name
+   *   The expected short attribute name.
+   * @param string $expected_subdir
+   *   The expected plugin subfolder.
+   * @param string $expected_class_root
+   *   The expected root name of the base and interface classes.
    */
   #[DataProvider('providerPluginTypeManagerName')]
   function testPluginTypeManagerName(
