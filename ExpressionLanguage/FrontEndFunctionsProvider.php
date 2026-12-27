@@ -24,7 +24,7 @@ class FrontEndFunctionsProvider implements ExpressionFunctionProviderInterface {
    */
   public function getHybridFunctions(): array {
     return [
-      //
+      // Converts a service name to a machine name.
       'serviceToMachine' => [
         'php' => function ($arguments, string $str) {
           return str_replace('.', '_', $str);
