@@ -538,10 +538,10 @@ class ComponentPluginType11Test extends TestBase {
     $this->assertStringContainsString("@addtogroup hooks", $api_file, 'The API file contains the addtogroup docblock tag.');
     $this->assertStringContainsString('@} End of "addtogroup hooks".', $api_file, 'The API file contains the closing addtogroup docblock tag.');
 
-    $php_tester->assertHasFunction('hook_cat_feeder_info_alter');
+    $php_tester->assertHasFunction('hook_test_module_cat_feeder_info_alter');
     // Check the $info is by reference.
     $this->assertStringContainsString('@param array &$info', $api_file);
-    $this->assertStringContainsString('function hook_cat_feeder_info_alter(array &$info)', $api_file);
+    $this->assertStringContainsString('function hook_test_module_cat_feeder_info_alter(array &$info)', $api_file);
 
     // Check the plugin type file.
     $plugin_type_file = $files['test_module.plugin_type.yml'];
@@ -736,8 +736,8 @@ class ComponentPluginType11Test extends TestBase {
     $api_tester->assertDrupalCodingStandards([
       'Drupal.Commenting.FunctionComment.MissingReturnType',
     ]);
-    $api_tester->assertHasFunction('hook_alpha_info_alter');
-    $api_tester->assertHasFunction('hook_beta_info_alter');
+    $api_tester->assertHasFunction('hook_test_module_alpha_info_alter');
+    $api_tester->assertHasFunction('hook_test_module_beta_info_alter');
 
     $services_file = $files["test_module.services.yml"];
 
