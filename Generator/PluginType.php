@@ -42,7 +42,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ),
       'plugin_subdirectory' => PropertyDefinition::create('string')
         ->setLabel('Plugin subdirectory')
-        ->setDescription("The subdirectory within the Plugins directory for plugins of this type.")
+        ->setDescription("The subdirectory within the TODO Plugins directory for plugins of this type.")
         ->setRequired(TRUE)
         ->setDefault(DefaultDefinition::create()
           ->setExpression("'%module/' ~ machineToClass(serviceToMachine(get('..:plugin_type')))")
