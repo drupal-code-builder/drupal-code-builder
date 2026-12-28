@@ -214,10 +214,19 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'prefixed_plugin_subdirectory' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
+          $root_component_name = $component_data->getParent()->root_component_name->value;
+
           return
-            $component_data->getParent()->root_component_name->value .
+            $root_component_name .
             '/' .
-            $component_data->getParent()->plugin_subdirectory->value;
+            // Remove the module name.
+            // The default value for the plugin subdirectory may already have
+            // added it from the plugin type!
+            preg_replace(
+              "@^{$root_component_name}[._]?@i",
+              '',
+              $component_data->getParent()->plugin_subdirectory->value
+            );
         }),
       'plugin_relative_namespace' => PropertyDefinition::create('string')
         ->setInternal(TRUE)

@@ -348,7 +348,7 @@ class ComponentPluginType11Test extends TestBase {
         // Expected attribute name.
         'CatFeeder',
         // Expected subdir.
-        'CatFeeder',
+        'CatFeeder', /// ????
         // Expected class root.
         'CatFeeder',
       ],
@@ -358,7 +358,7 @@ class ComponentPluginType11Test extends TestBase {
         'cat.feeder',
         'hook_cat_feeder_info_alter',
         'Feeder',
-        'Feeder',
+        'cat/Feeder',
         'Feeder',
       ],
       'plugin-type-contains-dot' => [
@@ -367,7 +367,7 @@ class ComponentPluginType11Test extends TestBase {
         'cat.feeder',
         'hook_cat_feeder_info_alter',
         'CatFeeder',
-        'CatFeeder',
+        'cat/Feeder',
         'CatFeeder',
       ],
     ];
