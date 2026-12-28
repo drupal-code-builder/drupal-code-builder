@@ -45,7 +45,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ->setDescription("The subdirectory within the TODO Plugins directory for plugins of this type.")
         ->setRequired(TRUE)
         ->setDefault(DefaultDefinition::create()
-          ->setExpression("'%module/' ~ machineToClass(serviceToMachine(get('..:plugin_type')))")
+          ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
           ->setDependencies('..:plugin_type')
         ),
     ];
@@ -209,11 +209,20 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ->setCallableDefault(function ($component_data) {
           return 'plugin.manager.' . $component_data->getParent()->prefixed_plugin_type->value;
         }),
+      // Need a separate property, as processing doesn't work with a default,
+      // and we UIs don't necessarily have access to the root component name.
+      'prefixed_plugin_subdirectory' => PropertyDefinition::create('string')
+        ->setInternal(TRUE)
+        ->setCallableDefault(function ($component_data) {
+          return
+            $component_data->getParent()->root_component_name->value .
+            '/' .
+            $component_data->getParent()->plugin_subdirectory->value;
+        }),
       'plugin_relative_namespace' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
-          // The plugin subdirectory may be nested.
-          return str_replace('/', '\\', $component_data->getParent()->plugin_subdirectory->value);
+          return str_replace('/', '\\', $component_data->getParent()->prefixed_plugin_subdirectory->value);
         }),
       // The root of various class names.
       'class_name_root' => PropertyDefinition::create('string')
@@ -336,6 +345,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
 
       $matches = [];
       preg_match("@Plugin/([\w/]+)@", $constructor_body, $matches);
+      // TODO!
       $plugin_type_data_array['plugin_subdirectory'] = $matches['1'] ?? '';
 
       $matches = [];
