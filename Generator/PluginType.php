@@ -354,8 +354,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       $plugin_type_data_array['discovery_type'] = 'annotation';
 
       $matches = [];
-      preg_match("@Plugin/([\w/]+)@", $constructor_body, $matches);
-      // TODO!
+      preg_match("@Plugin/{$extension->name}/([\w/]+)@", $constructor_body, $matches);
       $plugin_type_data_array['plugin_subdirectory'] = $matches['1'] ?? '';
 
       $matches = [];
