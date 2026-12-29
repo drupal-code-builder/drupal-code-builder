@@ -348,7 +348,7 @@ class ComponentPluginType11Test extends TestBase {
         // Expected attribute name.
         'CatFeeder',
         // Expected subdir.
-        'CatFeeder', /// ????
+        'cat_feeder/cat_feeder',
         // Expected class root.
         'CatFeeder',
       ],

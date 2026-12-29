@@ -219,11 +219,12 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
           return
             $root_component_name .
             '/' .
-            // Remove the module name.
+            // Remove the module name, but only if it's not the entire plugin
+            // type (this is what the lookahead is for).
             // The default value for the plugin subdirectory may already have
             // added it from the plugin type!
             preg_replace(
-              "@^{$root_component_name}[._]?@i",
+              "@^{$root_component_name}[._]?(?=.)@i",
               '',
               $component_data->getParent()->plugin_subdirectory->value
             );
