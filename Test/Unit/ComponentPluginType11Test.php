@@ -603,19 +603,19 @@ class ComponentPluginType11Test extends TestBase {
 
     // Check the files that go in the nested folder.
     // Check the plugin base class file.
-    $plugin_base_file = $files["src/Plugin/Animals/CatFeeder/CatFeederBase.php"];
+    $plugin_base_file = $files["src/Plugin/a_test_module/Animals/CatFeeder/CatFeederBase.php"];
 
     $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_base_file);
     $php_tester->assertDrupalCodingStandards();
-    $php_tester->assertHasClass('Drupal\a_test_module\Plugin\Animals\CatFeeder\CatFeederBase');
-    $php_tester->assertClassHasInterfaces(['Drupal\a_test_module\Plugin\Animals\CatFeeder\CatFeederInterface']);
+    $php_tester->assertHasClass('Drupal\a_test_module\Plugin\a_test_module\Animals\CatFeeder\CatFeederBase');
+    $php_tester->assertClassHasInterfaces(['Drupal\a_test_module\Plugin\a_test_module\Animals\CatFeeder\CatFeederInterface']);
 
     // Check the plugin interface file.
-    $plugin_interface_file = $files["src/Plugin/Animals/CatFeeder/CatFeederInterface.php"];
+    $plugin_interface_file = $files["src/Plugin/a_test_module/Animals/CatFeeder/CatFeederInterface.php"];
 
     $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_interface_file);
     $php_tester->assertDrupalCodingStandards();
-    $php_tester->assertHasInterface('Drupal\a_test_module\Plugin\Animals\CatFeeder\CatFeederInterface');
+    $php_tester->assertHasInterface('Drupal\a_test_module\Plugin\a_test_module\Animals\CatFeeder\CatFeederInterface');
   }
 
   /**
