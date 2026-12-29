@@ -45,7 +45,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ->setDescription("The subdirectory within the TODO Plugins directory for plugins of this type.")
         ->setRequired(TRUE)
         ->setDefault(DefaultDefinition::create()
-          ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
+          ->setExpression("serviceToMachine(get('..:plugin_type'))")
           ->setDependencies('..:plugin_type')
         ),
     ];

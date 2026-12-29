@@ -358,7 +358,7 @@ class ComponentPluginType11Test extends TestBase {
         'cat.feeder',
         'hook_cat_feeder_info_alter',
         'Feeder',
-        'cat/Feeder',
+        'cat/feeder',
         'Feeder',
       ],
       'plugin-type-contains-dot' => [
@@ -367,7 +367,7 @@ class ComponentPluginType11Test extends TestBase {
         'cat.feeder',
         'hook_cat_feeder_info_alter',
         'CatFeeder',
-        'cat/Feeder',
+        'cat/feeder',
         'CatFeeder',
       ],
     ];
