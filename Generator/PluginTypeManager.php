@@ -28,7 +28,7 @@ class PluginTypeManager extends Service {
       'discovery_type',
       'plugin_type',
       'plugin_label',
-      'plugin_subdirectory',
+      'prefixed_plugin_subdirectory',
       'plugin_plain_class_name',
       'info_alter_hook',
       'interface',
@@ -119,7 +119,7 @@ class PluginTypeManager extends Service {
     $code = [];
     if ($this->component_data->discovery_type->value == 'annotation') {
       $code[] = 'parent::__construct(';
-      $code[] = '  ' . "'Plugin/{$this->component_data->plugin_subdirectory->value}',";
+      $code[] = '  ' . "'Plugin/{$this->component_data->prefixed_plugin_subdirectory->value}',";
       $code[] = '  $namespaces,';
       $code[] = '  $module_handler,';
       $code[] = "  " . $this->component_data->interface->value . '::class' . ",";
@@ -134,7 +134,7 @@ class PluginTypeManager extends Service {
     }
     elseif ($this->component_data->discovery_type->value == 'attribute') {
       $code[] = 'parent::__construct(';
-      $code[] = '  ' . "'Plugin/{$this->component_data->plugin_subdirectory->value}',";
+      $code[] = '  ' . "'Plugin/{$this->component_data->prefixed_plugin_subdirectory->value}',";
       $code[] = '  $namespaces,';
       $code[] = '  $module_handler,';
       $code[] = "  " . $this->component_data->interface->value . '::class' . ",";
