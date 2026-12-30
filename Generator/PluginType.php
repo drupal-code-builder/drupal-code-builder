@@ -42,10 +42,10 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ),
       'plugin_subdirectory' => PropertyDefinition::create('string')
         ->setLabel('Plugin subdirectory')
-        ->setDescription("The subdirectory within the Plugins directory for plugins of this type.")
+        ->setDescription("The subdirectory within the src/Plugin/MODULE/ directory for plugins of this type. To prevent prefixing with the module name, start with the 'Plugin/' part instead.")
         ->setRequired(TRUE)
         ->setDefault(DefaultDefinition::create()
-          ->setExpression("machineToClass(serviceToMachine(get('..:plugin_type')))")
+          ->setExpression("serviceToMachine(get('..:plugin_type'))")
           ->setDependencies('..:plugin_type')
         ),
     ];
@@ -146,7 +146,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       ]);
 
     $definition->getVariants()['yaml']->getProperty('plugin_subdirectory')
-      ->setDescription("The subdirectory within the Plugins directory for the interface and base class.");
+      ->setDescription("The subdirectory within the src/Plugin/MODULE/ directory for the interface and base class. To prevent prefixing with the module name, start with the 'Plugin/' part instead.");
 
     $common_properties = [
       'prefixed_plugin_type' => PropertyDefinition::create('string')
@@ -209,11 +209,39 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ->setCallableDefault(function ($component_data) {
           return 'plugin.manager.' . $component_data->getParent()->prefixed_plugin_type->value;
         }),
+      // Need a separate property, as processing doesn't work with a default,
+      // and we UIs don't necessarily have access to the root component name.
+      'prefixed_plugin_subdirectory' => PropertyDefinition::create('string')
+        ->setInternal(TRUE)
+        ->setCallableDefault(function ($component_data) {
+          $input_plugin_subdirectory = $component_data->getParent()->plugin_subdirectory->value;
+
+          // Don't prefix with the module name if the 'Plugin/' prefix is
+          // included.
+          if (str_starts_with($input_plugin_subdirectory, 'Plugin/')) {
+            return substr($input_plugin_subdirectory, strlen('Plugin/'));
+          }
+
+          $root_component_name = $component_data->getParent()->root_component_name->value;
+
+          return
+            $root_component_name .
+            '/' .
+            // Remove the module name, but only if it's not the entire plugin
+            // type (this is what the lookahead is for).
+            // The default value for the plugin subdirectory may already have
+            // added it from the plugin type!
+            preg_replace(
+              "@^{$root_component_name}[._]?(?=.)@i",
+              '',
+              $input_plugin_subdirectory
+            );
+        }),
+      // The relative namespace within the src/Plugin folder.
       'plugin_relative_namespace' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
-          // The plugin subdirectory may be nested.
-          return str_replace('/', '\\', $component_data->getParent()->plugin_subdirectory->value);
+          return str_replace('/', '\\', $component_data->getParent()->prefixed_plugin_subdirectory->value);
         }),
       // The root of various class names.
       'class_name_root' => PropertyDefinition::create('string')
@@ -335,7 +363,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       $plugin_type_data_array['discovery_type'] = 'annotation';
 
       $matches = [];
-      preg_match("@Plugin/([\w/]+)@", $constructor_body, $matches);
+      preg_match("@Plugin/{$extension->name}/([\w/]+)@", $constructor_body, $matches);
       $plugin_type_data_array['plugin_subdirectory'] = $matches['1'] ?? '';
 
       $matches = [];

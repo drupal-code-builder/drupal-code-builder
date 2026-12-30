@@ -56,8 +56,8 @@ class ComponentPluginType11Test extends TestBase {
       'test_module.info.yml',
       'src/CatFeederManager.php',
       'src/Attribute/CatFeeder.php',
-      'src/Plugin/CatFeeder/CatFeederBase.php',
-      'src/Plugin/CatFeeder/CatFeederInterface.php',
+      'src/Plugin/test_module/cat_feeder/CatFeederBase.php',
+      'src/Plugin/test_module/cat_feeder/CatFeederInterface.php',
       'test_module.services.yml',
       'test_module.plugin_type.yml',
       'test_module.api.php',
@@ -72,7 +72,7 @@ class ComponentPluginType11Test extends TestBase {
     $php_tester->assertClassHasParent('Drupal\Component\Plugin\Attribute\Plugin');
     $docblock_tester = $php_tester->getClassDocBlockTester();
     $docblock_tester->assertHasLine('Defines a Cat Feeder attribute object.');
-    $docblock_tester->assertHasLine('Plugin namespace: CatFeeder.');
+    $docblock_tester->assertHasLine('Plugin namespace: test_module\cat_feeder.');
     $php_tester->assertClassHasAttribute('\Attribute');
 
     $construct_tester = $php_tester->getMethodTester('__construct');
@@ -121,10 +121,10 @@ class ComponentPluginType11Test extends TestBase {
     // Check the __construct() method's statements.
     $php_tester->assertStatementIsParentCall('__construct', 0);
     $php_tester->assertCallHasArgs([
-      'Plugin/CatFeeder' => 'string',
+      'Plugin/test_module/cat_feeder' => 'string',
       'namespaces' => 'var',
       'module_handler' => 'var',
-      'Drupal\test_module\Plugin\CatFeeder\CatFeederInterface' => 'class',
+      'Drupal\test_module\Plugin\test_module\cat_feeder\CatFeederInterface' => 'class',
       'Drupal\test_module\Attribute\CatFeeder' => 'class',
     ],
     '__construct', 0);
@@ -222,18 +222,18 @@ class ComponentPluginType11Test extends TestBase {
       'test_module.info.yml',
       'src/CatFeederManager.php',
       'src/Attribute/CatFeeder.php',
-      'src/Plugin/CatFeeder/CatFeederBase.php',
-      'src/Plugin/CatFeeder/CatFeederInterface.php',
+      'src/Plugin/test_module/cat_feeder/CatFeederBase.php',
+      'src/Plugin/test_module/cat_feeder/CatFeederInterface.php',
       'config/schema/test_module.schema.yml',
       'test_module.services.yml',
       'test_module.plugin_type.yml',
       'test_module.api.php',
     ], $files);
 
-    $plugin_interface_file = $files['src/Plugin/CatFeeder/CatFeederInterface.php'];
+    $plugin_interface_file = $files['src/Plugin/test_module/cat_feeder/CatFeederInterface.php'];
     $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_interface_file);
     $php_tester->assertDrupalCodingStandards();
-    $php_tester->assertHasInterface('Drupal\test_module\Plugin\CatFeeder\CatFeederInterface');
+    $php_tester->assertHasInterface('Drupal\test_module\Plugin\test_module\cat_feeder\CatFeederInterface');
     $php_tester->assertInterfaceHasParents([
       'Drupal\Component\Plugin\PluginInspectionInterface',
       'Drupal\Component\Plugin\DerivativeInspectionInterface',
@@ -242,7 +242,7 @@ class ComponentPluginType11Test extends TestBase {
     ]);
 
     // Check the plugin base class file.
-    $plugin_base_file = $files["src/Plugin/CatFeeder/CatFeederBase.php"];
+    $plugin_base_file = $files["src/Plugin/test_module/cat_feeder/CatFeederBase.php"];
 
     $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_base_file);
     $php_tester->assertDrupalCodingStandards();
@@ -266,6 +266,8 @@ class ComponentPluginType11Test extends TestBase {
    *   The input module name.
    * @param string $plugin_type_name
    *   The input plugin type name.
+   * @param string|null $plugin_subdirectory
+   *   The input plugin subdirectory. NULL if not to be specified.
    * @param string $expected_type_name
    *   The expected plugin type name; also used to form the name of the plugin
    *   type manager.
@@ -282,6 +284,7 @@ class ComponentPluginType11Test extends TestBase {
   function testPluginTypeManagerName(
     string $module_name,
     string $plugin_type_name,
+    string|null $plugin_subdirectory,
     string $expected_type_name,
     string $expected_hook_name,
     string $expected_attribute_name,
@@ -303,6 +306,11 @@ class ComponentPluginType11Test extends TestBase {
       ],
       'readme' => FALSE,
     ];
+
+    if ($plugin_subdirectory) {
+      $module_data['plugin_types'][0]['plugin_subdirectory'] = $plugin_subdirectory;
+    }
+
     $files = $this->generateModuleFiles($module_data);
 
     $services_file = $files["{$module_name}.services.yml"];
@@ -340,6 +348,8 @@ class ComponentPluginType11Test extends TestBase {
         'cat_feeder',
         // Plugin type name.
         'cat_feeder',
+        // Plugin subdir.
+        NULL,
         // Expected type name.
         // This also forms the manager service name.
         'cat_feeder',
@@ -348,27 +358,39 @@ class ComponentPluginType11Test extends TestBase {
         // Expected attribute name.
         'CatFeeder',
         // Expected subdir.
-        'CatFeeder',
+        'cat_feeder/cat_feeder',
         // Expected class root.
         'CatFeeder',
       ],
       'plugin-type-distinct' => [
         'cat',
         'feeder',
+        NULL,
         'cat.feeder',
         'hook_cat_feeder_info_alter',
         'Feeder',
-        'Feeder',
+        'cat/feeder',
         'Feeder',
       ],
       'plugin-type-contains-dot' => [
         'cat',
         'cat.feeder',
+        NULL,
         'cat.feeder',
         'hook_cat_feeder_info_alter',
         'CatFeeder',
+        'cat/feeder',
         'CatFeeder',
+      ],
+      'specify-full-subdir' => [
+        'cat',
+        'feeder',
+        'Plugin/CatFeeder',
+        'cat.feeder',
+        'hook_cat_feeder_info_alter',
+        'Feeder',
         'CatFeeder',
+        'Feeder',
       ],
     ];
   }
@@ -434,8 +456,8 @@ class ComponentPluginType11Test extends TestBase {
       'test_module.info.yml',
       'src/CatFeederManager.php',
       'src/Annotation/CatFeeder.php',
-      'src/Plugin/CatFeeder/CatFeederBase.php',
-      'src/Plugin/CatFeeder/CatFeederInterface.php',
+      'src/Plugin/test_module/cat_feeder/CatFeederBase.php',
+      'src/Plugin/test_module/cat_feeder/CatFeederInterface.php',
       'test_module.services.yml',
       'test_module.plugin_type.yml',
       'test_module.api.php',
@@ -443,8 +465,8 @@ class ComponentPluginType11Test extends TestBase {
 
     $this->assertArrayHasKey('src/CatFeederManager.php', $files, "The plugin manager class file is generated.");
     $this->assertArrayHasKey('src/Annotation/CatFeeder.php', $files, "The annotation class file is generated.");
-    $this->assertArrayHasKey('src/Plugin/CatFeeder/CatFeederBase.php', $files, "The plugin base class file is generated.");
-    $this->assertArrayHasKey('src/Plugin/CatFeeder/CatFeederInterface.php', $files, "The plugin interface file is generated.");
+    $this->assertArrayHasKey('src/Plugin/test_module/cat_feeder/CatFeederBase.php', $files, "The plugin base class file is generated.");
+    $this->assertArrayHasKey('src/Plugin/test_module/cat_feeder/CatFeederInterface.php', $files, "The plugin interface file is generated.");
     $this->assertArrayHasKey('test_module.services.yml', $files, "The services file is generated.");
     $this->assertArrayHasKey('test_module.plugin_type.yml', $files, "The plugin type definition file is generated.");
     $this->assertArrayHasKey('test_module.api.php', $files, "The files list has an api.php file.");
@@ -478,10 +500,10 @@ class ComponentPluginType11Test extends TestBase {
     // Check the __construct() method's statements.
     $php_tester->assertStatementIsParentCall('__construct', 0);
     $php_tester->assertCallHasArgs([
-      'Plugin/CatFeeder' => 'string',
+      'Plugin/test_module/cat_feeder' => 'string',
       'namespaces' => 'var',
       'module_handler' => 'var',
-      'Drupal\test_module\Plugin\CatFeeder\CatFeederInterface' => 'class',
+      'Drupal\test_module\Plugin\test_module\cat_feeder\CatFeederInterface' => 'class',
       'Drupal\test_module\Annotation\CatFeeder' => 'class',
     ],
     '__construct', 0);
@@ -514,24 +536,24 @@ class ComponentPluginType11Test extends TestBase {
     $php_tester->assertClassHasPublicProperty('label', 'Drupal\Core\Annotation\Translation');
     $docblock_tester = $php_tester->getClassDocBlockTester();
     $docblock_tester->assertHasLine('Defines the Cat Feeder plugin annotation object.');
-    $docblock_tester->assertHasLine('Plugin namespace: CatFeeder.');
+    $docblock_tester->assertHasLine('Plugin namespace: test_module\cat_feeder.');
     $docblock_tester->assertHasLine('@Annotation');
 
     // Check the plugin base class file.
-    $plugin_base_file = $files["src/Plugin/CatFeeder/CatFeederBase.php"];
+    $plugin_base_file = $files["src/Plugin/test_module/cat_feeder/CatFeederBase.php"];
 
     $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_base_file);
     $php_tester->assertDrupalCodingStandards();
-    $php_tester->assertHasClass('Drupal\test_module\Plugin\CatFeeder\CatFeederBase');
+    $php_tester->assertHasClass('Drupal\test_module\Plugin\test_module\cat_feeder\CatFeederBase');
     $php_tester->assertClassIsAbstract();
-    $php_tester->assertClassHasInterfaces(['Drupal\test_module\Plugin\CatFeeder\CatFeederInterface']);
+    $php_tester->assertClassHasInterfaces(['Drupal\test_module\Plugin\test_module\cat_feeder\CatFeederInterface']);
 
     // Check the plugin interface file.
-    $plugin_interface_file = $files["src/Plugin/CatFeeder/CatFeederInterface.php"];
+    $plugin_interface_file = $files["src/Plugin/test_module/cat_feeder/CatFeederInterface.php"];
 
     $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_interface_file);
     $php_tester->assertDrupalCodingStandards();
-    $php_tester->assertHasInterface('Drupal\test_module\Plugin\CatFeeder\CatFeederInterface');
+    $php_tester->assertHasInterface('Drupal\test_module\Plugin\test_module\cat_feeder\CatFeederInterface');
 
     // Check the services file.
     $services_file = $files["$module_name.services.yml"];
@@ -603,19 +625,19 @@ class ComponentPluginType11Test extends TestBase {
 
     // Check the files that go in the nested folder.
     // Check the plugin base class file.
-    $plugin_base_file = $files["src/Plugin/Animals/CatFeeder/CatFeederBase.php"];
+    $plugin_base_file = $files["src/Plugin/a_test_module/Animals/CatFeeder/CatFeederBase.php"];
 
     $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_base_file);
     $php_tester->assertDrupalCodingStandards();
-    $php_tester->assertHasClass('Drupal\a_test_module\Plugin\Animals\CatFeeder\CatFeederBase');
-    $php_tester->assertClassHasInterfaces(['Drupal\a_test_module\Plugin\Animals\CatFeeder\CatFeederInterface']);
+    $php_tester->assertHasClass('Drupal\a_test_module\Plugin\a_test_module\Animals\CatFeeder\CatFeederBase');
+    $php_tester->assertClassHasInterfaces(['Drupal\a_test_module\Plugin\a_test_module\Animals\CatFeeder\CatFeederInterface']);
 
     // Check the plugin interface file.
-    $plugin_interface_file = $files["src/Plugin/Animals/CatFeeder/CatFeederInterface.php"];
+    $plugin_interface_file = $files["src/Plugin/a_test_module/Animals/CatFeeder/CatFeederInterface.php"];
 
     $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_interface_file);
     $php_tester->assertDrupalCodingStandards();
-    $php_tester->assertHasInterface('Drupal\a_test_module\Plugin\Animals\CatFeeder\CatFeederInterface');
+    $php_tester->assertHasInterface('Drupal\a_test_module\Plugin\a_test_module\Animals\CatFeeder\CatFeederInterface');
   }
 
   /**
@@ -644,8 +666,8 @@ class ComponentPluginType11Test extends TestBase {
     $this->assertFiles([
       'test_module.info.yml',
       'src/CatFeederManager.php',
-      'src/Plugin/CatFeeder/CatFeeder.php',
-      'src/Plugin/CatFeeder/CatFeederInterface.php',
+      'src/Plugin/test_module/cat_feeder/CatFeeder.php',
+      'src/Plugin/test_module/cat_feeder/CatFeederInterface.php',
       'test_module.services.yml',
       'test_module.plugin_type.yml',
       'test_module.api.php',
@@ -671,7 +693,7 @@ class ComponentPluginType11Test extends TestBase {
     $php_tester->assertClassHasParent('Drupal\Core\Plugin\DefaultPluginManager');
 
     $php_tester->assertClassHasProtectedProperty('defaults', 'array', [
-      'class' => 'Drupal\test_module\Plugin\CatFeeder\CatFeeder',
+      'class' => 'Drupal\test_module\Plugin\test_module\cat_feeder\CatFeeder',
     ]);
     $php_tester->assertClassHasProtectedProperty('moduleHandler', 'Drupal\Core\Extension\ModuleHandlerInterface');
     $php_tester->assertNotClassHasProperty('cacheDiscovery');
@@ -707,13 +729,13 @@ class ComponentPluginType11Test extends TestBase {
     $get_type_tester->assertReturnsString('cat_feeder');
 
     // Check the plugin base class file.
-    $plugin_base_file = $files["src/Plugin/CatFeeder/CatFeeder.php"];
+    $plugin_base_file = $files["src/Plugin/test_module/cat_feeder/CatFeeder.php"];
 
     $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_base_file);
     $php_tester->assertDrupalCodingStandards();
-    $php_tester->assertHasClass('Drupal\test_module\Plugin\CatFeeder\CatFeeder');
+    $php_tester->assertHasClass('Drupal\test_module\Plugin\test_module\cat_feeder\CatFeeder');
     $php_tester->assertClassNotAbstract();
-    $php_tester->assertClassHasInterfaces(['Drupal\test_module\Plugin\CatFeeder\CatFeederInterface']);
+    $php_tester->assertClassHasInterfaces(['Drupal\test_module\Plugin\test_module\cat_feeder\CatFeederInterface']);
   }
 
   /**
@@ -799,14 +821,14 @@ class ComponentPluginType11Test extends TestBase {
     $files = $this->generateModuleFiles($module_data);
 
     // Check the plugin base class file.
-    $plugin_base_file = $files['src/Plugin/CatFeeder/CatFeederBase.php'];
+    $plugin_base_file = $files['src/Plugin/test_module/cat_feeder/CatFeederBase.php'];
 
     $php_tester = PHPTester::fromCodeFile($this->drupalMajorVersion, $plugin_base_file);
     $php_tester->assertDrupalCodingStandards();
-    $php_tester->assertHasClass('Drupal\test_module\Plugin\CatFeeder\CatFeederBase');
+    $php_tester->assertHasClass('Drupal\test_module\Plugin\test_module\cat_feeder\CatFeederBase');
     $php_tester->assertClassIsAbstract();
     $php_tester->assertClassHasInterfaces([
-      'Drupal\test_module\Plugin\CatFeeder\CatFeederInterface',
+      'Drupal\test_module\Plugin\test_module\cat_feeder\CatFeederInterface',
       'Drupal\Core\Plugin\ContainerFactoryPluginInterface',
     ]);
     $php_tester->assertInjectedServicesWithFactory([
