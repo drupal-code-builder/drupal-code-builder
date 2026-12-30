@@ -266,6 +266,8 @@ class ComponentPluginType11Test extends TestBase {
    *   The input module name.
    * @param string $plugin_type_name
    *   The input plugin type name.
+   * @param string|null $plugin_subdirectory
+   *   The input plugin subdirectory. NULL if not to be specified.
    * @param string $expected_type_name
    *   The expected plugin type name; also used to form the name of the plugin
    *   type manager.
@@ -282,6 +284,7 @@ class ComponentPluginType11Test extends TestBase {
   function testPluginTypeManagerName(
     string $module_name,
     string $plugin_type_name,
+    string|null $plugin_subdirectory,
     string $expected_type_name,
     string $expected_hook_name,
     string $expected_attribute_name,
@@ -303,6 +306,11 @@ class ComponentPluginType11Test extends TestBase {
       ],
       'readme' => FALSE,
     ];
+
+    if ($plugin_subdirectory) {
+      $module_data['plugin_types'][0]['plugin_subdirectory'] = $plugin_subdirectory;
+    }
+
     $files = $this->generateModuleFiles($module_data);
 
     $services_file = $files["{$module_name}.services.yml"];
@@ -340,6 +348,8 @@ class ComponentPluginType11Test extends TestBase {
         'cat_feeder',
         // Plugin type name.
         'cat_feeder',
+        // Plugin subdir.
+        NULL,
         // Expected type name.
         // This also forms the manager service name.
         'cat_feeder',
@@ -355,6 +365,7 @@ class ComponentPluginType11Test extends TestBase {
       'plugin-type-distinct' => [
         'cat',
         'feeder',
+        NULL,
         'cat.feeder',
         'hook_cat_feeder_info_alter',
         'Feeder',
@@ -364,11 +375,22 @@ class ComponentPluginType11Test extends TestBase {
       'plugin-type-contains-dot' => [
         'cat',
         'cat.feeder',
+        NULL,
         'cat.feeder',
         'hook_cat_feeder_info_alter',
         'CatFeeder',
         'cat/feeder',
         'CatFeeder',
+      ],
+      'specify-full-subdir' => [
+        'cat',
+        'feeder',
+        'Plugin/CatFeeder',
+        'cat.feeder',
+        'hook_cat_feeder_info_alter',
+        'Feeder',
+        'CatFeeder',
+        'Feeder',
       ],
     ];
   }

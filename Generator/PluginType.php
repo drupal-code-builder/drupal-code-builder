@@ -42,7 +42,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
         ),
       'plugin_subdirectory' => PropertyDefinition::create('string')
         ->setLabel('Plugin subdirectory')
-        ->setDescription("The subdirectory within the src/Plugins/MODULE/ directory for plugins of this type.")
+        ->setDescription("The subdirectory within the src/Plugin/MODULE/ directory for plugins of this type. To prevent prefixing with the module name, start with the 'Plugin/' part instead.")
         ->setRequired(TRUE)
         ->setDefault(DefaultDefinition::create()
           ->setExpression("serviceToMachine(get('..:plugin_type'))")
@@ -146,7 +146,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       ]);
 
     $definition->getVariants()['yaml']->getProperty('plugin_subdirectory')
-      ->setDescription("The subdirectory within the Plugins directory for the interface and base class.");
+      ->setDescription("The subdirectory within the src/Plugin/MODULE/ directory for the interface and base class. To prevent prefixing with the module name, start with the 'Plugin/' part instead.");
 
     $common_properties = [
       'prefixed_plugin_type' => PropertyDefinition::create('string')
@@ -214,6 +214,14 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
       'prefixed_plugin_subdirectory' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
+          $input_plugin_subdirectory = $component_data->getParent()->plugin_subdirectory->value;
+
+          // Don't prefix with the module name if the 'Plugin/' prefix is
+          // included.
+          if (str_starts_with($input_plugin_subdirectory, 'Plugin/')) {
+            return substr($input_plugin_subdirectory, strlen('Plugin/'));
+          }
+
           $root_component_name = $component_data->getParent()->root_component_name->value;
 
           return
@@ -226,7 +234,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
             preg_replace(
               "@^{$root_component_name}[._]?(?=.)@i",
               '',
-              $component_data->getParent()->plugin_subdirectory->value
+              $input_plugin_subdirectory
             );
         }),
       // The relative namespace within the src/Plugin folder.
