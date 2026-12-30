@@ -229,6 +229,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
               $component_data->getParent()->plugin_subdirectory->value
             );
         }),
+      // The relative namespace within the src/Plugin folder.
       'plugin_relative_namespace' => PropertyDefinition::create('string')
         ->setInternal(TRUE)
         ->setCallableDefault(function ($component_data) {
