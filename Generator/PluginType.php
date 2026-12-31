@@ -232,7 +232,7 @@ class PluginType extends BaseGenerator implements AdoptableInterface {
             // The default value for the plugin subdirectory may already have
             // added it from the plugin type!
             preg_replace(
-              "@^{$root_component_name}[._]?(?=.)@i",
+              "@^{$root_component_name}[._/]?(?=.)@i",
               '',
               $input_plugin_subdirectory
             );

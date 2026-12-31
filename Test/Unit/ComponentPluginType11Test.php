@@ -382,6 +382,17 @@ class ComponentPluginType11Test extends TestBase {
         'cat/feeder',
         'CatFeeder',
       ],
+      'specify-prefixed-subdir' => [
+        'cat',
+        'feeder',
+        // Specify the relative subdir with the module prefix.
+        'cat/feeder',
+        'cat.feeder',
+        'hook_cat_feeder_info_alter',
+        'Feeder',
+        'cat/feeder',
+        'Feeder',
+      ],
       'specify-full-subdir' => [
         'cat',
         'feeder',
